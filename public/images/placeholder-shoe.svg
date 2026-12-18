@@ -9,7 +9,7 @@
     stroke-linejoin="round"
   />
   <path d="M195 385 L605 385 L605 398 L195 398 Z" stroke="#2C2C2C" stroke-width="1.2" />
-  <text x="400" y="455" text-anchor="middle" fill="#9A9A9A" font-family="Georgia, serif" font-size="18" letter-spacing="6">
-    SOLĒN
+  <text x="400" y="455" text-anchor="middle" fill="#9A9A9A" font-family="Inter, sans-serif" font-size="14" font-weight="600" letter-spacing="5">
+    THRIFTKICKS
   </text>
 </svg>

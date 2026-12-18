@@ -7,8 +7,8 @@ import { truncate } from '@/lib/utils/format'
 import type { Collection } from '@/types'
 
 export const metadata: Metadata = {
-  title: 'Collections — SOLĒN',
-  description: 'Curated SOLĒN footwear collections.',
+  title: 'Collections',
+  description: 'Curated THRIFTKICKS sneaker and streetwear footwear collections.',
   alternates: { canonical: '/collections' },
 }
 

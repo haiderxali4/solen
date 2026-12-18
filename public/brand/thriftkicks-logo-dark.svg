@@ -1,0 +1,16 @@
+<svg width="220" height="36" viewBox="0 0 220 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- TK Monogram Mark -->
+  <rect x="0" y="2" width="32" height="32" rx="2" fill="#0A0A0A"/>
+  <path d="M6.5 10.5H16.5V12.8H12.75V25.5H10.25V12.8H6.5V10.5Z" fill="#F7F5F2"/>
+  <path d="M18 10.5H20.5V17.2L25.8 10.5H28.8L22.6 18L29 25.5H25.8L20.5 18.9V25.5H18V10.5Z" fill="#F7F5F2"/>
+  <!-- THRIFTKICKS Wordmark -->
+  <text
+    x="44"
+    y="23"
+    fill="#0A0A0A"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    font-size="14"
+    font-weight="600"
+    letter-spacing="4.2"
+  >THRIFTKICKS</text>
+</svg>

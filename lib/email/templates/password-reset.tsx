@@ -22,12 +22,12 @@ export default function PasswordResetEmail({
   return (
     <Html>
       <Head />
-      <Preview>Reset your SOLĒN password</Preview>
+      <Preview>Reset your THRIFTKICKS password</Preview>
       <Body style={main}>
         <Container style={container}>
           {/* Logo */}
           <Section style={logoSection}>
-            <Text style={logo}>SOLĒN</Text>
+            <Text style={logo}>THRIFTKICKS</Text>
           </Section>
 
           {/* Header */}
@@ -46,7 +46,7 @@ export default function PasswordResetEmail({
           </Section>
 
           <Text style={note}>
-            If you didn't request a password reset, you can safely ignore this
+            If you didn&apos;t request a password reset, you can safely ignore this
             email.
           </Text>
 
@@ -57,11 +57,11 @@ export default function PasswordResetEmail({
           {/* Footer */}
           <Section style={footer}>
             <Text style={footerText}>
-              If the button doesn't work, copy and paste this link into your
+              If the button doesn&apos;t work, copy and paste this link into your
               browser:
             </Text>
             <Text style={link}>{resetUrl}</Text>
-            <Text style={footerBrand}>SOLĒN — Crafted for the deliberate.</Text>
+            <Text style={footerBrand}>THRIFTKICKS — Curated Sneakers &amp; Streetwear Footwear.</Text>
           </Section>
         </Container>
       </Body>

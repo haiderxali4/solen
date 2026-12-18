@@ -39,17 +39,12 @@ export function MobileDrawer({ open, onOpenChange, onOpenBag }: MobileDrawerProp
       <RadixDialog.Portal>
         <RadixDialog.Overlay
           className={cn(
-            'fixed inset-0 z-50 bg-solen-black/40 backdrop-blur-sm',
-            'data-[state=open]:animate-in data-[state=closed]:animate-out',
-            'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0'
+            'tk-overlay fixed inset-0 z-50 bg-solen-black/40 backdrop-blur-sm'
           )}
         />
         <RadixDialog.Content
           className={cn(
-            'fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col bg-solen-off-white p-6 shadow-xl',
-            'data-[state=open]:animate-in data-[state=closed]:animate-out',
-            'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left',
-            'duration-200'
+            'tk-drawer-left fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col bg-solen-off-white p-6 shadow-xl'
           )}
           aria-describedby={undefined}
         >

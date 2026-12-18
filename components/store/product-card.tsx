@@ -37,7 +37,7 @@ export function ProductCard({
               src={imageUrl}
               alt={imageAlt}
               fill
-              className={`object-contain p-5 transition-all duration-500 ${
+              className={`object-contain p-5 transition-[opacity,transform] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 secondaryUrl ? 'group-hover:opacity-0' : 'group-hover:scale-[1.03]'
               }`}
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
@@ -47,15 +47,15 @@ export function ProductCard({
                 src={secondaryUrl}
                 alt={secondaryImage?.alt_text ?? `${product.name} alternate view`}
                 fill
-                className="object-contain p-5 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                className="object-contain p-5 opacity-0 transition-opacity duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100"
                 sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
               />
             )}
           </>
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-1 p-4 text-center text-solen-grey">
-            <span className="font-editorial text-xl font-light text-solen-charcoal">
-              SOLĒN
+            <span className="font-ui text-xs font-semibold uppercase tracking-[0.22em] text-solen-charcoal">
+              THRIFTKICKS
             </span>
           </div>
         )}

@@ -12,7 +12,7 @@ export function BrandStory() {
           Form stripped of excess. Footwear designed to anchor the wardrobe rather than compete with it.
         </h2>
         <p className="mx-auto mt-6 max-w-xl font-ui text-sm leading-relaxed text-solen-charcoal">
-          SOLĒN approaches footwear as quiet architecture—balancing clean lines, neutral tones, and tactile surfaces in every release.
+          THRIFTKICKS approaches footwear as quiet architecture—balancing clean lines, neutral tones, and tactile surfaces in every release.
         </p>
         <div className="mt-8">
           <Link

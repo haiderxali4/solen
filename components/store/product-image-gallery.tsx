@@ -6,6 +6,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { cn } from '@/lib/utils/cn'
+import { MOTION_DURATION, MOTION_EASE, prefersReducedMotion } from '@/lib/motion'
 import type { Database } from '@/types/database'
 
 type ProductImage = Database['public']['Tables']['product_images']['Row']
@@ -48,11 +49,8 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
   useGSAP(
     () => {
       if (!mainImgRef.current) return
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-      if (prefersReduced) {
+      if (prefersReducedMotion()) {
         gsap.set(mainImgRef.current, { opacity: 1, scale: 1 })
         return
       }
@@ -60,7 +58,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
       gsap.fromTo(
         mainImgRef.current,
         { opacity: 0, scale: 0.985 },
-        { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out' }
+        { opacity: 1, scale: 1, duration: MOTION_DURATION.base, ease: MOTION_EASE.gsapOut }
       )
     },
     { dependencies: [activeIndex] }

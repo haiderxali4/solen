@@ -71,8 +71,8 @@ export default function CartPage() {
                               sizes="80px"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center font-editorial text-xs text-solen-grey">
-                              SOLĒN
+                            <div className="flex h-full w-full items-center justify-center font-ui text-[10px] font-semibold tracking-[0.16em] text-solen-grey">
+                              THRIFTKICKS
                             </div>
                           )}
                         </div>

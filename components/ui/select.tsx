@@ -49,10 +49,7 @@ const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        'relative z-50 min-w-[8rem] overflow-hidden rounded border border-solen-grey bg-solen-white text-solen-black shadow-md',
-        'data-[state=open]:animate-in data-[state=closed]:animate-out',
-        'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-        'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        'tk-dropdown relative z-50 min-w-[8rem] overflow-hidden rounded border border-solen-grey bg-solen-white text-solen-black shadow-md',
         position === 'popper' && 'translate-y-1',
         className
       )}

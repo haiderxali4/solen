@@ -22,22 +22,22 @@ export default function WelcomeEmail({
   return (
     <Html>
       <Head />
-      <Preview>Welcome to SOLĒN</Preview>
+      <Preview>Welcome to THRIFTKICKS</Preview>
       <Body style={main}>
         <Container style={container}>
           {/* Logo */}
           <Section style={logoSection}>
-            <Text style={logo}>SOLĒN</Text>
+            <Text style={logo}>THRIFTKICKS</Text>
           </Section>
 
           {/* Header */}
-          <Heading style={heading}>Welcome to SOLĒN</Heading>
+          <Heading style={heading}>Welcome to THRIFTKICKS</Heading>
           <Text style={paragraph}>Hello {customerName},</Text>
           <Text style={paragraph}>
-            Thank you for joining SOLĒN. We're excited to have you with us.
+            Thank you for joining THRIFTKICKS. We&apos;re excited to have you with us.
           </Text>
 
-          <Text style={subheading}>What makes SOLĒN special?</Text>
+          <Text style={subheading}>What makes THRIFTKICKS special?</Text>
           <Text style={feature}>
             ✓ Carefully curated footwear collections
             <br />
@@ -55,9 +55,9 @@ export default function WelcomeEmail({
           {/* Footer */}
           <Section style={footer}>
             <Text style={footerText}>
-              If you have any questions, we're here to help at support@solen.com
+              If you have any questions, we&apos;re here to help at support@thriftkicks.com
             </Text>
-            <Text style={footerBrand}>SOLĒN — Crafted for the deliberate.</Text>
+            <Text style={footerBrand}>THRIFTKICKS — Curated Sneakers &amp; Streetwear Footwear.</Text>
           </Section>
         </Container>
       </Body>

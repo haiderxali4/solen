@@ -2,13 +2,20 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: { default: 'SOLĒN — Crafted for the deliberate.', template: '%s | SOLĒN' },
-  description: 'Premium footwear crafted for those who move with intention.',
-  keywords: ['premium footwear', 'luxury shoes', 'SOLEN'],
+  title: { default: 'THRIFTKICKS — Curated Sneakers & Streetwear Footwear', template: '%s | THRIFTKICKS' },
+  description: 'Curated sneakers and contemporary streetwear footwear, engineered for everyday movement.',
+  keywords: ['streetwear footwear', 'curated sneakers', 'minimalist sneakers', 'THRIFTKICKS'],
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    siteName: 'SOLĒN',
+    siteName: 'THRIFTKICKS',
+    title: 'THRIFTKICKS — Curated Sneakers & Streetwear Footwear',
+    description: 'Curated sneakers and contemporary streetwear footwear, engineered for everyday movement.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'THRIFTKICKS — Curated Sneakers & Streetwear Footwear',
+    description: 'Curated sneakers and contemporary streetwear footwear, engineered for everyday movement.',
   },
 }
 

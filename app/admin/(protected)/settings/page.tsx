@@ -23,7 +23,7 @@ export default function SettingsPage() {
             </label>
             <input
               type="text"
-              defaultValue="SOLĒN"
+              defaultValue="THRIFTKICKS"
               className="w-full rounded border border-solen-grey/30 bg-white px-4 py-2 font-ui text-sm text-solen-black focus:border-solen-black focus:outline-none focus:ring-1 focus:ring-solen-black"
             />
           </div>
@@ -34,7 +34,7 @@ export default function SettingsPage() {
             </label>
             <input
               type="email"
-              defaultValue="hello@solen.com"
+              defaultValue="hello@thriftkicks.com"
               className="w-full rounded border border-solen-grey/30 bg-white px-4 py-2 font-ui text-sm text-solen-black focus:border-solen-black focus:outline-none focus:ring-1 focus:ring-solen-black"
             />
           </div>
@@ -69,7 +69,7 @@ export default function SettingsPage() {
             </label>
             <input
               type="text"
-              defaultValue="SOLĒN"
+              defaultValue="THRIFTKICKS"
               className="w-full rounded border border-solen-grey/30 bg-white px-4 py-2 font-ui text-sm text-solen-black focus:border-solen-black focus:outline-none focus:ring-1 focus:ring-solen-black"
             />
           </div>

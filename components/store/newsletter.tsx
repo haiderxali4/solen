@@ -17,7 +17,7 @@ export function NewsletterSection() {
 
     if (result.success) {
       setStatus('success')
-      setMessage("You're subscribed. Welcome to SOL\u0112N.")
+      setMessage("You're subscribed. Welcome to THRIFTKICKS.")
       setEmail('')
     } else {
       setStatus('error')

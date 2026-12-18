@@ -8,8 +8,8 @@ import type { Product, Collection } from '@/types'
 import type { Database } from '@/types/database'
 
 export const metadata: Metadata = {
-  title: 'Shop — SOLĒN',
-  description: 'Explore the complete SOLĒN footwear catalog.',
+  title: 'Shop',
+  description: 'Explore the complete THRIFTKICKS sneaker and streetwear footwear catalog.',
   alternates: { canonical: '/shop' },
 }
 

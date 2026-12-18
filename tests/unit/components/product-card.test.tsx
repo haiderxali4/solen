@@ -71,7 +71,7 @@ describe('ProductCard', () => {
 
   it('renders without primaryImage and shows fallback', () => {
     render(<ProductCard product={mockProduct} primaryImage={null} />)
-    expect(screen.getByText('SOLĒN')).toBeInTheDocument()
+    expect(screen.getByText('THRIFTKICKS')).toBeInTheDocument()
   })
 
   it('renders with primaryImage alt text', () => {

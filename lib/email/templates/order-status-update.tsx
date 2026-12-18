@@ -57,13 +57,13 @@ export default function OrderStatusUpdateEmail({
     <Html>
       <Head />
       <Preview>
-        Your SOLĒN order #{order.order_number} - {statusInfo.title}
+        Your THRIFTKICKS order #{order.order_number} - {statusInfo.title}
       </Preview>
       <Body style={main}>
         <Container style={container}>
           {/* Logo */}
           <Section style={logoSection}>
-            <Text style={logo}>SOLĒN</Text>
+            <Text style={logo}>THRIFTKICKS</Text>
           </Section>
 
           {/* Header */}
@@ -85,9 +85,9 @@ export default function OrderStatusUpdateEmail({
           {/* Footer */}
           <Section style={footer}>
             <Text style={footerText}>
-              If you have any questions, please contact us at support@solen.com
+              If you have any questions, please contact us at support@thriftkicks.com
             </Text>
-            <Text style={footerBrand}>SOLĒN — Crafted for the deliberate.</Text>
+            <Text style={footerBrand}>THRIFTKICKS — Curated Sneakers &amp; Streetwear Footwear.</Text>
           </Section>
         </Container>
       </Body>

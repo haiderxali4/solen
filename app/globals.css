@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* SOLĒN colour palette */
+  /* THRIFTKICKS colour palette (tokens preserved for utility compatibility) */
   --color-solen-off-white: #F7F5F2;
   --color-solen-white: #FFFFFF;
   --color-solen-black: #0A0A0A;
@@ -26,6 +26,13 @@
   --color-charcoal: #2C2C2C;
   --color-grey: #9A9A9A;
   --color-stone: #C9B99A;
+
+  /* Motion tokens */
+  --tk-duration-fast: 180ms;
+  --tk-duration-base: 280ms;
+  --tk-duration-slow: 480ms;
+  --tk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 body {
@@ -34,6 +41,7 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -42,7 +50,132 @@ body {
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+/* ─── Purposeful Motion Keyframes (GPU-only: transform & opacity) ─── */
+
+@keyframes tk-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tk-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes tk-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tk-slide-in-right {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes tk-slide-out-right {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes tk-slide-in-left {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes tk-slide-out-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes tk-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(0, 6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tk-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(0, 4px, 0) scale(0.98);
+  }
+}
+
+@keyframes tk-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tk-pulse-subtle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.tk-page-enter {
+  animation: tk-page-enter var(--tk-duration-base) var(--tk-ease-out) both;
+}
+
+.tk-overlay[data-state="open"] {
+  animation: tk-fade-in var(--tk-duration-base) var(--tk-ease-out) forwards;
+}
+.tk-overlay[data-state="closed"] {
+  animation: tk-fade-out var(--tk-duration-fast) var(--tk-ease-in-out) forwards;
+}
+
+.tk-drawer-right[data-state="open"] {
+  animation: tk-slide-in-right var(--tk-duration-base) var(--tk-ease-out) forwards;
+}
+.tk-drawer-right[data-state="closed"] {
+  animation: tk-slide-out-right var(--tk-duration-fast) var(--tk-ease-in-out) forwards;
+}
+
+.tk-drawer-left[data-state="open"] {
+  animation: tk-slide-in-left var(--tk-duration-base) var(--tk-ease-out) forwards;
+}
+.tk-drawer-left[data-state="closed"] {
+  animation: tk-slide-out-left var(--tk-duration-fast) var(--tk-ease-in-out) forwards;
+}
+
+.tk-dialog[data-state="open"] {
+  animation: tk-dialog-in var(--tk-duration-base) var(--tk-ease-out) forwards;
+}
+.tk-dialog[data-state="closed"] {
+  animation: tk-dialog-out var(--tk-duration-fast) var(--tk-ease-in-out) forwards;
+}
+
+.tk-dropdown[data-state="open"] {
+  animation: tk-dropdown-in var(--tk-duration-fast) var(--tk-ease-out) forwards;
+}
+
+.tk-pulse-subtle {
+  animation: tk-pulse-subtle 1.8s var(--tk-ease-in-out) infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {

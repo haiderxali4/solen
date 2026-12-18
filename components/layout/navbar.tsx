@@ -18,6 +18,12 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const { itemCount } = useCart()
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  )
+  const displayCount = mounted ? itemCount : 0
   const pathname = usePathname()
   const router = useRouter()
   const [scrolled, setScrolled] = React.useState(false)
@@ -39,8 +45,8 @@ export function Navbar() {
     function onOpenCart() {
       setCartOpen(true)
     }
-    window.addEventListener('solen:open-cart', onOpenCart)
-    return () => window.removeEventListener('solen:open-cart', onOpenCart)
+    window.addEventListener('thriftkicks:open-cart', onOpenCart)
+    return () => window.removeEventListener('thriftkicks:open-cart', onOpenCart)
   }, [])
 
   React.useEffect(() => {
@@ -79,11 +85,11 @@ export function Navbar() {
         )}
       >
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
-          {/* Left — mobile menu button + SOLĒN wordmark */}
+          {/* Left — mobile menu button + THRIFTKICKS wordmark */}
           <div className="flex items-center gap-4">
             <button
               type="button"
-              className="lg:hidden -ml-2 p-2 text-solen-black hover:text-solen-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solen-black"
+              className="lg:hidden -ml-2 p-2 text-solen-black hover:text-solen-charcoal transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solen-black"
               aria-label="Open navigation menu"
               aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
@@ -94,7 +100,7 @@ export function Navbar() {
             </button>
             <Link
               href="/"
-              aria-label="SOLĒN home"
+              aria-label="THRIFTKICKS home"
               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solen-black"
             >
               <Logo size="sm" variant="dark" />
@@ -156,18 +162,18 @@ export function Navbar() {
               type="button"
               onClick={() => setCartOpen(true)}
               className="relative inline-flex items-center gap-2 p-2 text-solen-black hover:text-solen-charcoal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solen-black"
-              aria-label={`Shopping bag${itemCount > 0 ? `, ${itemCount} item${itemCount !== 1 ? 's' : ''}` : ''}`}
+              aria-label={`Shopping bag${displayCount > 0 ? `, ${displayCount} item${displayCount !== 1 ? 's' : ''}` : ''}`}
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M3.5 6h11l1 9.5H2.5L3.5 6Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
                 <path d="M6.25 6V4.75a2.75 2.75 0 0 1 5.5 0V6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
               </svg>
               <span className="hidden md:inline font-ui text-xs uppercase tracking-[0.14em]">
-                Bag{itemCount > 0 ? ` (${itemCount})` : ''}
+                Bag{displayCount > 0 ? ` (${displayCount})` : ''}
               </span>
-              {itemCount > 0 && (
+              {displayCount > 0 && (
                 <span className="md:hidden absolute -top-0.5 -right-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-solen-black px-1 font-ui text-[10px] font-medium text-solen-off-white">
-                  {itemCount > 99 ? '99+' : itemCount}
+                  {displayCount > 99 ? '99+' : displayCount}
                 </span>
               )}
             </button>
@@ -176,7 +182,7 @@ export function Navbar() {
 
         {/* Inline Search Bar */}
         {searchOpen && (
-          <div className="border-b border-solen-stone/30 bg-solen-off-white px-4 py-4 sm:px-6 lg:px-10">
+          <div className="tk-dropdown border-b border-solen-stone/30 bg-solen-off-white px-4 py-4 sm:px-6 lg:px-10">
             <form onSubmit={handleSearchSubmit} className="mx-auto flex max-w-2xl items-center gap-3">
               <label htmlFor="navbar-search" className="sr-only">
                 Search footwear

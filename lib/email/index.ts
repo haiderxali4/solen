@@ -11,7 +11,7 @@ const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 const FROM_EMAIL =
-  process.env.RESEND_FROM_EMAIL || 'SOLĒN <orders@solen.com>';
+  process.env.RESEND_FROM_EMAIL || 'THRIFTKICKS <orders@thriftkicks.com>';
 
 export const emailService = {
   async sendOrderConfirmation(
@@ -27,7 +27,7 @@ export const emailService = {
       await resend.emails.send({
         from: FROM_EMAIL,
         to: customerEmail,
-        subject: `Order Confirmed #${order.order_number} - SOLĒN`,
+        subject: `Order Confirmed #${order.order_number} - THRIFTKICKS`,
         react: OrderConfirmationEmail({ order, customerName }),
       });
       console.log(
@@ -53,7 +53,7 @@ export const emailService = {
       await resend.emails.send({
         from: FROM_EMAIL,
         to: customerEmail,
-        subject: `Order Update #${order.order_number} - ${newStatus.toUpperCase()} - SOLĒN`,
+        subject: `Order Update #${order.order_number} - ${newStatus.toUpperCase()} - THRIFTKICKS`,
         react: OrderStatusUpdateEmail({ order, newStatus, customerName }),
       });
       console.log(
@@ -77,7 +77,7 @@ export const emailService = {
       await resend.emails.send({
         from: FROM_EMAIL,
         to: customerEmail,
-        subject: 'Reset Your Password - SOLĒN',
+        subject: 'Reset Your Password - THRIFTKICKS',
         react: PasswordResetEmail({ resetUrl, customerName }),
       });
       console.log(`[Email] Password reset sent to ${customerEmail}`);
@@ -93,11 +93,11 @@ export const emailService = {
       return;
     }
     try {
-      const shopUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://solen.com'}/shop`;
+      const shopUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://thriftkicks.com'}/shop`;
       await resend.emails.send({
         from: FROM_EMAIL,
         to: customerEmail,
-        subject: 'Welcome to SOLĒN',
+        subject: 'Welcome to THRIFTKICKS',
         react: WelcomeEmail({ customerName, shopUrl }),
       });
       console.log(`[Email] Welcome email sent to ${customerEmail}`);

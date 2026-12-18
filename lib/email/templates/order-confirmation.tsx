@@ -29,18 +29,18 @@ export default function OrderConfirmationEmail({
   return (
     <Html>
       <Head />
-      <Preview>Your SOLĒN order #{order.order_number} has been confirmed</Preview>
+      <Preview>Your THRIFTKICKS order #{order.order_number} has been confirmed</Preview>
       <Body style={main}>
         <Container style={container}>
           {/* Logo */}
           <Section style={logoSection}>
-            <Text style={logo}>SOLĒN</Text>
+            <Text style={logo}>THRIFTKICKS</Text>
           </Section>
 
           {/* Header */}
           <Heading style={heading}>Order Confirmed</Heading>
           <Text style={paragraph}>
-            Thank you, {customerName}. We've received your order and will notify
+            Thank you, {customerName}. We&apos;ve received your order and will notify
             you when it ships.
           </Text>
 
@@ -148,9 +148,9 @@ export default function OrderConfirmationEmail({
               Estimated delivery: 5-7 business days
             </Text>
             <Text style={footerText}>
-              If you have any questions, please contact us at support@solen.com
+              If you have any questions, please contact us at support@thriftkicks.com
             </Text>
-            <Text style={footerBrand}>SOLĒN — Crafted for the deliberate.</Text>
+            <Text style={footerBrand}>THRIFTKICKS — Curated Sneakers &amp; Streetwear Footwear.</Text>
           </Section>
         </Container>
       </Body>

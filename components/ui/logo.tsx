@@ -9,53 +9,102 @@ interface LogoProps {
   size?: LogoSize
   className?: string
   variant?: LogoVariant
+  markOnly?: boolean
 }
 
-const sizeMap: Record<LogoSize, { width: number; height: number }> = {
-  sm: { width: 72, height: 20 },
-  md: { width: 100, height: 28 },
-  lg: { width: 140, height: 38 },
+const sizeMap: Record<LogoSize, { width: number; height: number; markSize: number }> = {
+  sm: { width: 146, height: 24, markSize: 22 },
+  md: { width: 184, height: 30, markSize: 28 },
+  lg: { width: 228, height: 36, markSize: 34 },
 }
 
-export function Logo({ size = 'md', className, variant = 'dark' }: LogoProps) {
+/**
+ * Standalone geometric TK monogram mark for compact headers, badges, and loading states.
+ */
+export function LogoMark({
+  size = 'md',
+  className,
+  variant = 'dark',
+}: Omit<LogoProps, 'markOnly'>) {
+  const { markSize } = sizeMap[size]
+  const bg = variant === 'dark' ? '#0A0A0A' : '#F7F5F2'
+  const fg = variant === 'dark' ? '#F7F5F2' : '#0A0A0A'
+
+  return (
+    <svg
+      width={markSize}
+      height={markSize}
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={cn('inline-block shrink-0', className)}
+      aria-label="THRIFTKICKS"
+      role="img"
+    >
+      <rect width="32" height="32" rx="2" fill={bg} />
+      <path
+        d="M6.5 8.5H16.5V11H12.75V23.5H10.25V11H6.5V8.5Z"
+        fill={fg}
+      />
+      <path
+        d="M18 8.5H20.5V15.2L25.8 8.5H28.8L22.6 16L29 23.5H25.8L20.5 16.9V23.5H18V8.5Z"
+        fill={fg}
+      />
+    </svg>
+  )
+}
+
+/**
+ * Primary THRIFTKICKS brand lockup: architectural TK monogram + wide-tracked streetwear wordmark.
+ */
+export function Logo({
+  size = 'md',
+  className,
+  variant = 'dark',
+  markOnly = false,
+}: LogoProps) {
+  if (markOnly) {
+    return <LogoMark size={size} className={className} variant={variant} />
+  }
+
   const { width, height } = sizeMap[size]
-  const fill = variant === 'dark' ? '#0A0A0A' : '#F7F5F2'
+  const bg = variant === 'dark' ? '#0A0A0A' : '#F7F5F2'
+  const fg = variant === 'dark' ? '#F7F5F2' : '#0A0A0A'
+  const textFill = variant === 'dark' ? '#0A0A0A' : '#F7F5F2'
 
   return (
     <svg
       width={width}
       height={height}
-      viewBox="0 0 140 38"
+      viewBox="0 0 220 36"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn('inline-block', className)}
-      aria-label="SOLĒN"
+      className={cn('inline-block shrink-0', className)}
+      aria-label="THRIFTKICKS"
       role="img"
     >
-      {/* S */}
+      {/* TK Monogram */}
+      <rect x="0" y="2" width="32" height="32" rx="2" fill={bg} />
       <path
-        d="M6 27.5C8.5 29.5 11.5 30.5 14 30.5C17.5 30.5 20 28.8 20 26C20 23.5 18.2 22.2 14.5 20.8L11.5 19.7C7.5 18.2 5 15.8 5 12C5 7.5 8.8 4.5 14.5 4.5C17.5 4.5 20.2 5.3 22.5 6.8L20.8 10C18.8 8.8 16.7 8.2 14.5 8.2C11.3 8.2 9.2 9.7 9.2 12.2C9.2 14.5 10.8 15.7 14.2 17L17.2 18.1C21.5 19.7 24.2 22 24.2 26.2C24.2 31.2 20.2 34.2 14 34.2C10.5 34.2 7 33 4.5 31.2L6 27.5Z"
-        fill={fill}
+        d="M6.5 10.5H16.5V12.8H12.75V25.5H10.25V12.8H6.5V10.5Z"
+        fill={fg}
       />
-      {/* O */}
       <path
-        d="M36.5 4.5C44.5 4.5 50 10.2 50 19.2C50 28.2 44.5 34.2 36.5 34.2C28.5 34.2 23 28.2 23 19.2C23 10.2 28.5 4.5 36.5 4.5ZM36.5 8.2C31 8.2 27.5 12.8 27.5 19.2C27.5 25.5 31 30.5 36.5 30.5C42 30.5 45.5 25.5 45.5 19.2C45.5 12.8 42 8.2 36.5 8.2Z"
-        fill={fill}
+        d="M18 10.5H20.5V17.2L25.8 10.5H28.8L22.6 18L29 25.5H25.8L20.5 18.9V25.5H18V10.5Z"
+        fill={fg}
       />
-      {/* L */}
-      <path d="M54 5H58.2V30.2H72V34H54V5Z" fill={fill} />
-      {/* Ē (E with macron) */}
-      <path
-        d="M75 5H95V8.8H79.2V17H93V20.8H79.2V30.2H95.5V34H75V5Z"
-        fill={fill}
-      />
-      {/* macron over E */}
-      <rect x="77" y="1" width="16" height="2" rx="1" fill={fill} />
-      {/* N */}
-      <path
-        d="M99 5H103.5L117 26.5V5H121V34H116.8L103 12V34H99V5Z"
-        fill={fill}
-      />
+      {/* THRIFTKICKS Wordmark */}
+      <text
+        x="44"
+        y="23"
+        fill={textFill}
+        fontFamily="var(--font-ui), Inter, system-ui, sans-serif"
+        fontSize="14"
+        fontWeight="600"
+        letterSpacing="4.2"
+      >
+        THRIFTKICKS
+      </text>
     </svg>
   )
 }

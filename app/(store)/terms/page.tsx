@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — SOLĒN',
-  description: 'Terms of service for SOLĒN.',
+  title: 'Terms of Service',
+  description: 'Terms of service for THRIFTKICKS.',
   alternates: { canonical: '/terms' },
 }
 
@@ -19,7 +19,7 @@ export default function TermsPage() {
 
         <div className="mt-10 space-y-6 border-t border-solen-stone/30 pt-8 font-ui text-sm leading-relaxed text-solen-charcoal">
           <p>
-            All orders placed on SOLĒN are subject to product availability and server-side price and inventory verification at the time of order creation.
+            All orders placed on THRIFTKICKS are subject to product availability and server-side price and inventory verification at the time of order creation.
           </p>
           <p>
             Prices are displayed in PKR unless otherwise specified.

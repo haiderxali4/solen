@@ -65,7 +65,7 @@ export function AdminSidebar() {
 
       {/* Bottom */}
       <div className="px-6 py-4 border-t border-solen-grey/20">
-        <p className="font-ui text-xs text-solen-grey">SOLĒN Admin Portal</p>
+        <p className="font-ui text-xs text-solen-grey">THRIFTKICKS Admin Portal</p>
       </div>
     </aside>
   )

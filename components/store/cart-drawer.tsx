@@ -19,14 +19,11 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-solen-black/40 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="tk-overlay fixed inset-0 z-50 bg-solen-black/40 backdrop-blur-[1px]" />
         <Dialog.Content
           className={cn(
-            'fixed right-0 top-0 z-50 h-full w-full max-w-md bg-solen-off-white shadow-2xl',
-            'flex flex-col border-l border-solen-stone/30',
-            'data-[state=open]:animate-in data-[state=closed]:animate-out',
-            'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
-            'duration-300'
+            'tk-drawer-right fixed right-0 top-0 z-50 h-full w-full max-w-md bg-solen-off-white shadow-2xl',
+            'flex flex-col border-l border-solen-stone/30'
           )}
           aria-describedby={undefined}
         >
@@ -93,8 +90,8 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                             sizes="80px"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center font-editorial text-xs text-solen-grey">
-                            SOLĒN
+                          <div className="flex h-full w-full items-center justify-center font-ui text-[9px] font-semibold tracking-[0.14em] text-solen-grey">
+                            THRIFTKICKS
                           </div>
                         )}
                       </div>

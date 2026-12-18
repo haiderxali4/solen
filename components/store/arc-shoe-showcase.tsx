@@ -95,13 +95,11 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
 
         const rotateY = -d * (mode === 'mobile' ? 14 : 13)
         const rotateZ = -d * 3.5
-        const blur = absD > 0.5 ? Math.min(2.6, (absD - 0.5) * 1.05) : 0
         const zIndex = Math.round(50 - absD * 10)
 
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(1300px) rotateY(${rotateY.toFixed(1)}deg) rotateZ(${rotateZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`
         el.style.opacity = opacity.toFixed(3)
         el.style.zIndex = String(zIndex)
-        el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none'
         el.style.pointerEvents = absD > 2.5 ? 'none' : 'auto'
       }
     },
@@ -190,18 +188,19 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
     return () => cancelAnimationFrame(rafId)
   }, [applyDiagonalArcTransforms, syncActiveShoe])
 
-  // Continuous, velocity-responsive wheel & trackpad listener (no cooldown lock)
+  // Horizontal trackpad / Shift+wheel on the showcase stage (never hijacks vertical page scroll)
   useEffect(() => {
-    const el = containerRef.current
+    const el = stageRef.current
     if (!el) return
 
     function onWheel(e: WheelEvent) {
-      // Allow vertical page scrolling on small screens if user scrolls inside info panel when needed,
-      // but on desktop full-viewport showcase wheel drives the diagonal arc directly.
+      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey
+      if (!isHorizontal) return
+
       e.preventDefault()
 
       const modeMultiplier = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 400 : 1
-      const rawDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+      const rawDelta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY
       const deltaPx = rawDelta * modeMultiplier
       if (Math.abs(deltaPx) < 0.5) return
 
@@ -346,14 +345,14 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
       },
     })
     setAddedFeedback(true)
-    window.dispatchEvent(new Event('solen:open-cart'))
+    window.dispatchEvent(new Event('thriftkicks:open-cart'))
     setTimeout(() => setAddedFeedback(false), 1600)
   }
 
   return (
     <section
       ref={containerRef}
-      aria-label="SOLĒN Interactive Diagonal Shoe Showcase"
+      aria-label="THRIFTKICKS Interactive Diagonal Shoe Showcase"
       className="relative flex min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] w-full select-none flex-col justify-between overflow-hidden bg-solen-off-white"
     >
       {/* Subtle studio ambient glow behind the center-right focal shoe */}
@@ -390,7 +389,7 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
                   'w-[240px] sm:w-[340px] lg:w-[430px] xl:w-[490px]',
                   isActive ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                 )}
-                style={{ willChange: 'transform, opacity, filter' }}
+                style={{ willChange: 'transform, opacity' }}
               >
                 <div className="relative aspect-[16/10] w-full">
                   <Image
@@ -413,7 +412,7 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
           className="order-2 lg:order-1 lg:col-span-5 relative z-20 flex flex-col justify-center max-w-md mx-auto lg:mx-0 w-full pb-4 lg:pb-0"
           data-arc-control="true"
         >
-          <div aria-live="polite">
+          <div key={activeShoe.id} className="tk-page-enter" aria-live="polite">
             <span className="font-ui text-[11px] uppercase tracking-[0.24em] text-solen-grey">
               {activeShoe.collection}
             </span>
@@ -507,7 +506,7 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
             {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </span>
           <span className="hidden sm:inline font-ui text-[10px] uppercase tracking-[0.2em] text-solen-grey">
-            Scroll or Drag Arc
+            Drag Arc or Use Arrows
           </span>
         </div>
 

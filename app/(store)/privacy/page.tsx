@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — SOLĒN',
-  description: 'How SOLĒN handles and protects customer information.',
+  title: 'Privacy Policy',
+  description: 'How THRIFTKICKS handles and protects customer information.',
   alternates: { canonical: '/privacy' },
 }
 
@@ -19,10 +19,10 @@ export default function PrivacyPage() {
 
         <div className="mt-10 space-y-6 border-t border-solen-stone/30 pt-8 font-ui text-sm leading-relaxed text-solen-charcoal">
           <p>
-            SOLĒN collects only the information required to process your orders, manage your account, and communicate essential order updates.
+            THRIFTKICKS collects only the information required to process your orders, manage your account, and communicate essential order updates.
           </p>
           <p>
-            Payment transactions processed through Safepay are handled on secure payment infrastructure. SOLĒN never stores raw payment card credentials.
+            Payment transactions processed through Safepay are handled on secure payment infrastructure. THRIFTKICKS never stores raw payment card credentials.
           </p>
         </div>
       </div>

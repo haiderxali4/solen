@@ -37,7 +37,7 @@ export function Footer() {
     const result = await subscribeToNewsletter(email)
     if (result.success) {
       setStatus('success')
-      setFeedback('Subscribed to SOLĒN dispatches.')
+      setFeedback('Subscribed to THRIFTKICKS dispatches.')
       setEmail('')
     } else {
       setStatus('error')
@@ -53,7 +53,7 @@ export function Footer() {
           <div className="flex flex-col gap-4 md:col-span-4">
             <Logo size="md" variant="light" />
             <p className="font-editorial text-lg text-solen-off-white/75 italic leading-relaxed max-w-xs">
-              Defined by every step. Minimalist footwear for those who move with intention.
+              Curated sneakers and contemporary streetwear footwear, engineered for everyday movement.
             </p>
           </div>
 
@@ -138,7 +138,7 @@ export function Footer() {
         {/* Bottom row */}
         <div className="mt-14 flex flex-col gap-4 border-t border-solen-off-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-ui text-xs text-solen-off-white/45">
-            © 2026 SOLĒN. All rights reserved.
+            © 2026 THRIFTKICKS. All rights reserved.
           </p>
           <div className="flex gap-6">
             <Link

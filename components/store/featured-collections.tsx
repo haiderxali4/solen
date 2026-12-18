@@ -65,7 +65,7 @@ export async function FeaturedCollections() {
                       src={collection.hero_image_url}
                       alt={collection.name}
                       fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      className="object-cover transition-transform duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                       sizes={isLead ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 100vw, 25vw'}
                     />
                   ) : (

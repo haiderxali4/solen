@@ -71,7 +71,7 @@ export function AddToCartButton({
 
     setLoading(false)
     setAdded(true)
-    window.dispatchEvent(new Event('solen:open-cart'))
+    window.dispatchEvent(new Event('thriftkicks:open-cart'))
     setTimeout(() => setAdded(false), 1600)
   }
 

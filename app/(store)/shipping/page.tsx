@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Shipping — SOLĒN',
-  description: 'Shipping and delivery information for SOLĒN orders.',
+  title: 'Shipping',
+  description: 'Shipping and delivery information for THRIFTKICKS orders.',
   alternates: { canonical: '/shipping' },
 }
 

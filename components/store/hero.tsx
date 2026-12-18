@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { Button } from '@/components/ui/button'
+import { MOTION_DURATION, MOTION_EASE, prefersReducedMotion } from '@/lib/motion'
 
 interface HeroSectionProps {
   featuredImageUrl?: string | null
@@ -26,11 +27,7 @@ export function HeroSection({
 
   useGSAP(
     () => {
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-      if (prefersReduced) {
+      if (prefersReducedMotion()) {
         gsap.set([headlineRef.current, subRef.current, ctaRef.current], {
           opacity: 1,
           y: 0,
@@ -38,10 +35,10 @@ export function HeroSection({
         return
       }
 
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.fromTo(headlineRef.current, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 })
-        .fromTo(subRef.current, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, '-=0.45')
-        .fromTo(ctaRef.current, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, '-=0.4')
+      const tl = gsap.timeline({ defaults: { ease: MOTION_EASE.gsapOut } })
+      tl.fromTo(headlineRef.current, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: MOTION_DURATION.showcase })
+        .fromTo(subRef.current, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: MOTION_DURATION.slow }, '-=0.4')
+        .fromTo(ctaRef.current, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: MOTION_DURATION.base }, '-=0.32')
     },
     { scope: containerRef }
   )
@@ -55,7 +52,7 @@ export function HeroSection({
         {/* Editorial Statement */}
         <div className="lg:col-span-6 flex flex-col items-start">
           <span className="mb-5 font-ui text-[11px] uppercase tracking-[0.24em] text-solen-grey">
-            SOLĒN Footwear
+            THRIFTKICKS Footwear
           </span>
 
           <h1
@@ -91,22 +88,22 @@ export function HeroSection({
               <Link
                 href={featuredProductSlug ? `/product/${featuredProductSlug}` : '/shop'}
                 className="group block h-full w-full"
-                aria-label={featuredProductName ? `View ${featuredProductName}` : 'Explore SOLĒN footwear'}
+                aria-label={featuredProductName ? `View ${featuredProductName}` : 'Explore THRIFTKICKS footwear'}
               >
                 <Image
                   src={featuredImageUrl}
-                  alt={featuredProductName ?? 'SOLĒN featured footwear'}
+                  alt={featuredProductName ?? 'THRIFTKICKS featured footwear'}
                   fill
                   priority
                   onError={() => setImgError(true)}
-                  className="object-contain p-8 transition-transform duration-700 group-hover:scale-[1.03]"
+                  className="object-contain p-8 transition-transform duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
               </Link>
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-10 text-center bg-solen-white">
-                <span className="font-editorial text-4xl sm:text-5xl font-light tracking-[0.18em] text-solen-black">
-                  SOLĒN
+                <span className="font-ui text-2xl sm:text-3xl font-semibold tracking-[0.24em] text-solen-black">
+                  THRIFTKICKS
                 </span>
                 <span className="mt-3 font-ui text-[11px] uppercase tracking-[0.25em] text-solen-grey">
                   Autumn / Permanent Archive
