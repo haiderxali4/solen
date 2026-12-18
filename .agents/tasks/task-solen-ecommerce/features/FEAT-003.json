@@ -1,0 +1,39 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Homepage and GSAP ScrollTrigger scroll showcase — the highest visual priority feature. Also covers product pages (detail + shop grid + collections page). Depends on FEAT-001 (types) and FEAT-002 (components). Independent of FEAT-004 (cart/auth).",
+  "status": "completed",
+  "steps": [
+    "Create lib/hooks/use-gsap.ts — 'use client' hook that safely initializes GSAP with ScrollTrigger plugin. Exports useGSAP re-exported from @gsap/react, plus a registerGSAP() function that calls gsap.registerPlugin(ScrollTrigger) exactly once (guard with a module-level boolean). Never import GSAP at module top level in Server Components.",
+    "Create components/store/hero.tsx — 'use client' HeroSection. Full-viewport (h-screen) hero with solen-black background. Foreground: editorial headline in --font-editorial (Cormorant Garamond) 'Crafted for the Deliberate.' in solen-off-white, subheadline in font-ui solen-grey, two CTA buttons (Shop Now → /shop, Explore Collections → /collections). Background: Next.js Image with product hero shot (src='/images/hero-boot.jpg', fill, priority). On mount: GSAP fromTo animation fades in headline (y: 40 → 0, opacity: 0 → 1, duration: 1.2, ease: 'power3.out') using useGSAP hook from @gsap/react.",
+    "Create components/store/scroll-showcase.tsx — 'use client' ScrollShowcase — the CRITICAL GSAP feature. This component creates a horizontal scroll sequence pinned to the viewport. Implementation: outer wrapper div with ref containerRef set to height='500vh'. Inner sticky div (position: sticky, top: 0, h-screen, overflow: hidden). Inside: a horizontal flex strip (absolute, flex-nowrap) containing 5 'scene' panels each w-screen h-screen. On mount with useGSAP: register ScrollTrigger, then gsap.to(strip, { x: () => -(strip.scrollWidth - window.innerWidth), ease: 'none', scrollTrigger: { trigger: containerRef, pin: true, scrub: 1, end: () => '+=' + (strip.scrollWidth - window.innerWidth) } }). Each scene panel overlays: scene 1 — product close-up with material callout text that animates in at progress 0.1; scene 2 — sole construction detail; scene 3 — artisan crafting image; scene 4 — size guide teaser; scene 5 — collection CTA. Text animations use ScrollTrigger containerAnimation option pointing to the main tween. Export ScrollShowcase.",
+    "Create components/store/featured-collections.tsx — Server Component FeaturedCollections. Fetches collections from Supabase (createClient from lib/supabase/server.ts) where is_active=true ORDER BY sort_order LIMIT 3. 'use cache' directive at function top for static shell. Renders a 3-column grid of collection cards with Next.js Image (hero_image_url), collection name in font-editorial, description truncated to 80 chars, 'Explore' link → /collections/[slug].",
+    "Create components/store/featured-products.tsx — Server Component FeaturedProducts. Fetches products where is_featured=true AND is_active=true LIMIT 4. 'use cache' directive. Renders ProductCard grid.",
+    "Create components/store/product-card.tsx — ProductCard component (Server-compatible, no client hooks). Props: product (Product type from types/). Shows: primary image (Next.js Image), product name in font-editorial, price (formatPrice), compare_at_price with strikethrough if present, 'View Product' link → /product/[slug]. Hover: subtle scale transform via CSS transition.",
+    "Create components/store/newsletter.tsx — 'use client' NewsletterSection. Form with email input and submit button. On submit calls a Server Action (lib/actions/newsletter.ts) that upserts email into a newsletter_subscribers table (add this table to 002_rls_policies.sql as public INSERT only). Shows success/error toast via useToast hook.",
+    "Update app/(store)/page.tsx — replace stub with full HomePage: <HeroSection /><ScrollShowcase /><FeaturedCollections /><FeaturedProducts /><NewsletterSection />. Page is a Server Component; ScrollShowcase and HeroSection are client components that Next.js renders via the client boundary.",
+    "Create app/(store)/shop/page.tsx — ShopPage async Server Component. searchParams: Promise<{ category?: string, sort?: string, page?: string }>. Await searchParams. Fetch products with filters from Supabase. 'use cache' at page level only if no searchParams present. Render: page header 'Shop', filter sidebar (categories), product grid using ProductCard, pagination. Pass searchParams to a ShopFilters client component for the interactive filter controls.",
+    "Create components/store/shop-filters.tsx — 'use client' ShopFilters. Props: categories, currentCategory, currentSort. Uses useRouter and useSearchParams to update URL query params on filter change without full page reload.",
+    "Create app/(store)/product/[slug]/page.tsx — ProductDetailPage async Server Component. params: Promise<{ slug: string }>. Await params. Fetch product by slug with all images, variants, category from Supabase. generateMetadata export: returns title=product.name, description=product.short_description, openGraph with primary image. Main content: image gallery (ProductImageGallery client component), product info panel (name, price, material, description), VariantSelector client component (size/color using Select), AddToCartButton client component, care instructions accordion.",
+    "Create components/store/product-image-gallery.tsx — 'use client' ProductImageGallery. Props: images (product_images rows). Main large image with thumbnail strip below. Click thumbnail to swap main image. GSAP crossfade on image swap: gsap.fromTo(mainImg, {opacity:0}, {opacity:1, duration:0.3}).",
+    "Create components/store/variant-selector.tsx — 'use client' VariantSelector. Props: variants (ProductVariant[]), onVariantChange callback. Renders size buttons (grouped unique sizes) and color swatches. Marks out-of-stock variants as disabled with strikethrough.",
+    "Create app/(store)/collections/[slug]/page.tsx — CollectionPage async Server Component. params: Promise<{ slug: string }>. Fetch collection by slug with all products (via collection_products join). generateMetadata. Renders: hero banner with collection.hero_image_url (full-width, 40vh), collection name + description, then product grid. 'use cache' directive.",
+    "Create app/(store)/collections/page.tsx — CollectionsPage Server Component. Fetch all active collections. Render grid of collection cards. Add this new file (the scaffold has [slug] but no index page).",
+    "Create components/store/breadcrumb.tsx — Breadcrumb component. Props: items Array<{label, href?}>. Renders / separated links. Used on product and collection pages.",
+    "Write unit tests in tests/unit/components/product-card.test.tsx — render ProductCard with mock product data, assert name and price render. Write tests/unit/utils/format.test.ts — test formatPrice, formatDate, slugify, truncate."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes — all pages compile without errors",
+    "app/(store)/page.tsx renders HeroSection, ScrollShowcase, FeaturedCollections, FeaturedProducts, NewsletterSection without import errors",
+    "app/(store)/product/[slug]/page.tsx exports generateMetadata and default page function, params is properly awaited",
+    "app/(store)/shop/page.tsx properly awaits searchParams before use",
+    "ScrollShowcase uses @gsap/react useGSAP hook and registers ScrollTrigger — no server-side GSAP import",
+    "npm run test passes all new unit tests"
+  ],
+  "verification": [
+    "npm run build — no TypeScript errors, pay special attention to async params/searchParams",
+    "npm run test -- --reporter=verbose 2>&1 | head -80"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

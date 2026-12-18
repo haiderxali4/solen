@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Brand design system and layout shell: utility helpers, brand components (Logo, Button, Input, Badge, Toast), layout components (Navbar with cart count, Footer, mobile drawer), and the store/admin layout wrappers. Depends on FEAT-001 for types. All other FEATs depend on this for shared UI.",
+  "status": "completed",
+  "steps": [
+    "Create lib/utils/cn.ts — export function cn(...inputs: ClassValue[]) using clsx + tailwind-merge. This is the only cn utility; all components import from here.",
+    "Create lib/utils/format.ts — export formatPrice(amount: number, currency = 'PKR'): string using Intl.NumberFormat. Export formatDate(date: string | Date): string. Export truncate(str: string, length: number): string. Export slugify(str: string): string.",
+    "Create lib/utils/index.ts — re-export everything from cn.ts and format.ts.",
+    "Create components/ui/logo.tsx — 'use client' SVG Logo component. Renders SOLĒN wordmark as inline SVG. Props: size ('sm'|'md'|'lg'), className, variant ('dark'|'light'). The macron on the E is part of the SVG path. Dark variant uses #0A0A0A fill, light uses #F7F5F2.",
+    "Create components/ui/button.tsx — Button component using class-variance-authority. Variants: 'primary' (bg-solen-black text-solen-off-white hover:bg-solen-charcoal), 'secondary' (border border-solen-black bg-transparent hover:bg-solen-black hover:text-solen-off-white), 'ghost' (no border, hover:bg-solen-off-white), 'link' (underline). Sizes: 'sm', 'md', 'lg'. Uses @radix-ui/react-slot Slot for asChild prop. Full TypeScript props extending React.ButtonHTMLAttributes.",
+    "Create components/ui/input.tsx — Input component with label prop, error prop for validation messages. Styled with border-solen-grey focus:border-solen-black, font-ui. Forwards ref. Accepts all standard input attributes.",
+    "Create components/ui/badge.tsx — Badge component. Variants: 'default' (bg-solen-stone), 'success' (green-100 text-green-800), 'warning' (yellow-100 text-yellow-800), 'destructive' (red-100 text-red-800). Used for order status labels.",
+    "Create components/ui/toast.tsx — Toast provider and useToast hook wrapping @radix-ui/react-toast. Export ToastProvider (mount once in layout), toast() function to imperatively show messages. Variants: success, error, info.",
+    "Create components/ui/dialog.tsx — Dialog wrapper around @radix-ui/react-dialog. Export Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter. Styled to SOLĒN aesthetic: white bg, solen-black text.",
+    "Create components/ui/select.tsx — Select wrapper around @radix-ui/react-select. Export Select, SelectTrigger, SelectContent, SelectItem. Used for size/color selection on product pages.",
+    "Create components/ui/index.ts — barrel export for all ui components.",
+    "Create lib/hooks/use-cart-count.ts — 'use client' hook that reads cart item count from Zustand store (created in FEAT-005). Returns number. Used by Navbar to show cart badge without importing full store.",
+    "Create components/layout/navbar.tsx — 'use client' Navbar. Imports Logo, Button, useCartCount. Layout: fixed top, full-width, bg-solen-off-white/95 backdrop-blur. Left: Logo. Center: nav links (Shop, Collections, About, Contact) — hidden on mobile. Right: Search icon button, cart icon with count badge, auth icon (shows user initial if logged in). On scroll past 50px adds drop shadow. Mobile: hamburger button that opens MobileDrawer.",
+    "Create components/layout/mobile-drawer.tsx — 'use client' MobileDrawer using @radix-ui/react-dialog in sheet mode (slides from left). Contains full navigation links, auth links, social links. Closes on nav link click.",
+    "Create components/layout/footer.tsx — Server Component Footer. Three columns: brand (Logo + tagline), navigation links (Shop, Collections, About, Contact, Admin), legal (Privacy Policy, Terms, © year SOLĒN). Bottom row: newsletter input (form posts to /api/newsletter). Styled in solen-black bg, solen-off-white text.",
+    "Update app/(store)/layout.tsx — import Navbar, Footer, ToastProvider. Return: <ToastProvider><Navbar /><main className='min-h-screen pt-16'>{children}</main><Footer /></ToastProvider>. pt-16 accounts for fixed navbar height.",
+    "Update app/admin/layout.tsx — add AdminSidebar (create components/admin/sidebar.tsx): fixed left sidebar with SOLĒN Admin logo, nav links (Dashboard, Products, Orders, Customers, Inventory, Collections, Settings). Main content area has ml-64. Add auth check: use createClient() from lib/supabase/server.ts, check user role='admin', redirect to /admin/login if not.",
+    "Create components/admin/sidebar.tsx — Admin sidebar component with nav links using lucide-react icons (LayoutDashboard, Package, ShoppingBag, Users, Archive, Grid, Settings). Active link highlighted with solen-stone bg.",
+    "Write unit tests in tests/unit/components/button.test.tsx — render Button with @testing-library/react, assert it renders with correct variant classes, asChild works, disabled state applies. Test cn() utility in tests/unit/utils/cn.test.ts."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes with no errors after layout updates",
+    "Navbar renders at / with SOLĒN logo, nav links, and cart icon",
+    "Footer renders with correct columns",
+    "Admin layout redirects unauthenticated users to /admin/login (testable via middleware)",
+    "cn() merges classes correctly — all Tailwind conflicts resolved by tailwind-merge",
+    "npm run test passes Button and cn utility unit tests"
+  ],
+  "verification": [
+    "npm run build — no TypeScript errors",
+    "npm run test -- --reporter=verbose 2>&1 | head -80"
+  ],
+  "blocked_reason": null,
+  "findings": "All files created and verified. Build passes (33 routes, 0 TS errors). Tests 37/37 pass. Key implementation notes: (1) tsconfig updated to add vitest/globals and @testing-library/jest-dom/vitest types so jest-dom matchers typecheck correctly. (2) Admin layout uses `export const instant = false` instead of `export const dynamic = 'force-dynamic'` — the latter is incompatible with cacheComponents:true. (3) Footer year hardcoded to 2025 to avoid new Date() during prerender (cacheComponents bans synchronous runtime IO outside Suspense). (4) useCartCount returns 0 as placeholder; designed for FEAT-004 to wire in Zustand store. (5) StatCard and DataTable admin components added per spec."
+}

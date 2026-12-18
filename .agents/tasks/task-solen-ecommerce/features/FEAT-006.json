@@ -1,0 +1,37 @@
+{
+  "id": "FEAT-006",
+  "type": "feat",
+  "description": "Checkout flow (multi-step, COD + Safepay), payment abstraction layer, Safepay webhook handler, and email templates via Resend. Depends on FEAT-001 (types), FEAT-002 (components), FEAT-004 (cart context). Independent of FEAT-005 (admin) and FEAT-007 (search/SEO).",
+  "status": "pending",
+  "steps": [
+    "Create lib/payments/types.ts — re-export PaymentIntent, SafepayCheckoutSession, PaymentResult from types/payment.ts. Add SafepayEnvironment type ('sandbox'|'live'). Add CheckoutFormData interface: { email, full_name, phone, address_line1, address_line2?, city, state, postal_code, payment_method: 'cod'|'safepay' }.",
+    "Create lib/payments/safepay.ts — Safepay payment abstraction. createSafepaySession(orderId: string, amount: number, redirectUrl: string): Promise<SafepayCheckoutSession>. The Safepay sandbox API endpoint is https://sandbox.api.getsafepay.com. POST to /order/v1/init with headers Authorization: Bearer {SAFEPAY_SECRET_KEY}, body: { merchant: SAFEPAY_PUBLIC_KEY, intent: 'CYBERSOURCE', amount, currency: 'PKR', order_id: orderId }. Returns token + redirectUrl constructed as https://sandbox.getsafepay.com/checkout/pay?tbt={token}&env=sandbox. For live environment, replace sandbox URLs with https://api.getsafepay.com and https://getsafepay.com. Throw typed errors with PaymentError class.",
+    "Create lib/payments/index.ts — export createPaymentSession(method: 'cod'|'safepay', orderId, amount, redirectUrl). For COD: return { success: true, transactionId: undefined } immediately. For safepay: call createSafepaySession.",
+    "Create lib/email/templates/order-confirmation.tsx — React Email component (plain React, not a Next.js page). Props: order (Order with items and address), customerName. Renders branded HTML email: SOLĒN logo text at top, 'Order Confirmed' heading, order number, items table (name, qty, price), subtotal/shipping/total, shipping address, estimated delivery note, footer with SOLĒN contact. Use inline styles only (email clients don't support CSS classes).",
+    "Create lib/email/templates/order-status-update.tsx — Email for status changes. Props: order, newStatus, customerName. Shows status badge equivalent in text, tracking info placeholder.",
+    "Create lib/email/templates/password-reset.tsx — Email for password reset. Props: resetUrl, customerName. Shows reset button linking to resetUrl.",
+    "Create lib/email/templates/welcome.tsx — Welcome email. Props: customerName, shopUrl. Brand welcome message.",
+    "Create lib/email/index.ts — export emailService object with methods: sendOrderConfirmation(order, customerEmail, customerName), sendOrderStatusUpdate(order, customerEmail, customerName, newStatus), sendPasswordReset(resetUrl, customerEmail, customerName), sendWelcome(customerEmail, customerName). Each method uses Resend: new Resend(process.env.RESEND_API_KEY), resend.emails.send({ from: process.env.RESEND_FROM_EMAIL, to: customerEmail, subject, react: <Template {...props} /> }). Log errors but don't throw — email failure should not block order creation.",
+    "Create app/(store)/checkout/page.tsx — CheckoutPage 'use client'. Multi-step form managed with local state: step 1 = Contact + Shipping Address, step 2 = Payment Method, step 3 = Review + Place Order. Step 1: React Hook Form, Zod schema for CheckoutFormData. Fields: email (pre-filled if logged in), full_name, phone, address fields. Shipping method: 'Standard Delivery — Free' (only option for now). Step 2: payment method selection — large radio cards for 'Cash on Delivery' (shows COD icon, description 'Pay when your order arrives') and 'Pay with Safepay' (shows card icon, description 'Secure online payment'). Step 3: order review — cart items list read-only, address summary, payment summary, Place Order button. Place Order calls POST /api/orders. For Safepay: redirect to SafepayCheckoutSession.redirectUrl. For COD: redirect to /orders/[id]/confirmation.",
+    "Create app/api/orders/route.ts — replace stub. POST body: { items (from cart), shipping_address, billing_address?, email, full_name, phone, payment_method, session_id? }. Validation with Zod. Steps: 1. Validate stock availability for all items. 2. Create order record (insert into orders with status='pending'). 3. Insert order_items. 4. If payment_method='safepay': call createSafepaySession, store token in order.safepay_token, return { orderId, redirectUrl }. If payment_method='cod': update order status='confirmed', clear cart (delete cart_items for user/session), send order confirmation email, return { orderId }. 5. Use createClient (server) for user orders, getAdminClient() only if stock update needs bypassing RLS.",
+    "Create app/api/webhooks/safepay/route.ts — replace stub. POST: validate webhook signature using SAFEPAY_WEBHOOK_SECRET (standardwebhooks package is already installed). Parse event: on 'payment.success' event: find order by safepay_token, update order.payment_status='paid', order.order_status='confirmed', order.safepay_transaction_id=transactionId, clear cart, send order confirmation email. On 'payment.failed': update order.payment_status='failed', order.order_status='cancelled'. Return 200 always (Safepay retries on non-200).",
+    "Create app/(store)/orders/[id]/page.tsx — OrderConfirmationPage and OrderDetailPage combined. params: Promise<{id: string}>. If URL has ?confirmed=true: show order confirmation UI (checkmark animation, order number, estimated delivery, 'Continue Shopping' button). Else: show full order detail (status timeline, items, address, payment info). Auth: allow access if user is owner OR if order has guest email matching a cookie/query param.",
+    "Create app/(store)/orders/[id]/confirmation/page.tsx — Dedicated confirmation page for post-checkout redirect. Shows GSAP checkmark animation (draw SVG circle+check using gsap.to with strokeDashoffset). Order summary. 'Continue Shopping' and 'View Order Details' CTAs.",
+    "Update app/api/orders/route.ts GET — fetch orders for authenticated user OR by order_number+email for guest lookup (body: { order_number, email }).",
+    "Write unit tests tests/unit/payments/safepay.test.ts — mock fetch, test createSafepaySession returns correct redirectUrl for sandbox environment. Test createPaymentSession for COD returns success immediately. Write tests/unit/email/index.test.ts — mock Resend, verify sendOrderConfirmation calls resend.emails.send with correct subject."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes",
+    "lib/payments/safepay.ts compiles without errors — SafepayCheckoutSession interface satisfied",
+    "app/api/orders/route.ts handles both COD and Safepay paths without TypeScript errors",
+    "app/api/webhooks/safepay/route.ts validates signature and handles payment.success event",
+    "Email templates compile as valid React components (no JSX errors)",
+    "npm run test passes payment and email unit tests"
+  ],
+  "verification": [
+    "npm run build — no TypeScript errors",
+    "npm run test -- --reporter=verbose 2>&1 | head -80"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

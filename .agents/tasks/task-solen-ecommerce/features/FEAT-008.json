@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-008",
+  "type": "test",
+  "description": "Comprehensive test suite: unit tests for utilities and components, integration tests for API routes and cart logic, E2E tests for the critical user flows. Depends on all prior FEATs being complete (all pages and components exist). This FEAT adds test coverage only — no production code changes.",
+  "status": "pending",
+  "steps": [
+    "Create tests/unit/utils/format.test.ts — test formatPrice (PKR formatting), formatDate, slugify ('Hello World' → 'hello-world'), truncate (cuts at length, appends ellipsis).",
+    "Create tests/unit/utils/cn.test.ts — test cn() merges classes, resolves Tailwind conflicts (bg-red-500 + bg-blue-500 → bg-blue-500), handles undefined/null inputs.",
+    "Create tests/unit/components/button.test.tsx — render <Button variant='primary'>Click</Button>, assert text renders, assert correct class present. Render disabled state, assert aria-disabled. Test asChild with <Button asChild><a href='/'>Link</a></Button> renders an <a> tag.",
+    "Create tests/unit/components/badge.test.tsx — test all 4 variants render expected class substrings.",
+    "Create tests/unit/store/cart-reducer.test.ts — import cartReducer from lib/store/cart-context.tsx. Test: ADD_ITEM with new product creates item with quantity 1. ADD_ITEM with same product+variant increments quantity. REMOVE_ITEM removes correct item. UPDATE_QUANTITY sets quantity to new value. CLEAR_CART returns empty items array.",
+    "Create tests/unit/payments/safepay.test.ts — mock global fetch with vi.spyOn(global, 'fetch'). Test createSafepaySession resolves to object with token and redirectUrl containing 'sandbox.getsafepay.com'. Test that PaymentError is thrown on non-200 response.",
+    "Create tests/unit/email/resend.test.ts — vi.mock('resend'). Test sendOrderConfirmation calls resend.emails.send once with correct 'to' address and subject containing 'Order Confirmed'. Test that email errors are caught and logged without throwing.",
+    "Create tests/unit/admin/product-form-validation.test.ts — test Zod schema used in ProductForm: valid product data passes, missing name fails, negative price fails, slug with spaces fails.",
+    "Create tests/integration/api/cart.test.ts — mock Supabase createClient to return mock cart_items. Test GET /api/cart returns items array. Test POST /api/cart upserts item. Use Next.js Request/Response constructors to call route handlers directly.",
+    "Create tests/integration/api/orders.test.ts — mock Supabase and lib/payments/index.ts. Test POST /api/orders with COD: creates order, returns orderId. Test POST /api/orders with invalid body: returns 400. Test stock validation: when variant stock = 0, returns 400 with 'out of stock' message.",
+    "Create tests/integration/api/search.test.ts — mock Supabase rpc. Test GET /api/search?q=oxford returns mocked results. Test GET /api/search?q= returns empty array.",
+    "Create tests/e2e/homepage.spec.ts — test: navigate to /, assert page title includes 'SOLĒN', assert hero heading is visible, assert navbar has 'Shop' link. Test mobile: set viewport to 375x812, assert hamburger button is visible, click it, assert drawer opens with nav links.",
+    "Create tests/e2e/shop.spec.ts — test: navigate to /shop, assert at least 1 product card renders (requires seeded DB or mocked API — note in test that it requires running DB). Test: click a product card, assert navigation to /product/[slug].",
+    "Create tests/e2e/cart.spec.ts — test: add item to cart (navigate to product page, click Add to Cart), assert cart count badge increments to 1. Open cart drawer, assert item is listed.",
+    "Create tests/e2e/checkout.spec.ts — test: pre-fill cart with 1 item in localStorage, navigate to /checkout, assert 3-step form is present, fill step 1 contact info, assert step 2 appears, select COD, assert step 3 review shows the item.",
+    "Update tests/setup.ts — add: import { vi } from 'vitest'; global.ResizeObserver = vi.fn().mockImplementation(() => ({ observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() })); This prevents GSAP/ScrollTrigger from throwing in jsdom environment. Also add matchMedia mock."
+  ],
+  "acceptance_criteria": [
+    "npm run test passes all unit and integration tests with zero failures",
+    "Test coverage includes: cart reducer, payment abstraction, email service, format utilities, Button/Badge components, all three API routes (cart, orders, search)",
+    "npm run test:e2e passes homepage and cart E2E tests (requires npm run dev running in background)"
+  ],
+  "verification": [
+    "npm run test -- --reporter=verbose — all tests pass, output shows passing count",
+    "npm run build — still passes after test file additions (no production code side effects)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

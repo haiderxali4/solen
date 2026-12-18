@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#FFFFFF" />
+  <rect x="24" y="24" width="752" height="552" stroke="#C9B99A" stroke-opacity="0.35" stroke-width="1" />
+  <path
+    d="M190 365 C225 365 255 320 290 275 C315 242 340 232 370 250 C405 272 455 292 520 298 C575 303 615 322 615 352 C615 372 595 385 560 385 L205 385 C192 385 185 375 190 365 Z"
+    stroke="#0A0A0A"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path d="M195 385 L605 385 L605 398 L195 398 Z" stroke="#2C2C2C" stroke-width="1.2" />
+  <text x="400" y="455" text-anchor="middle" fill="#9A9A9A" font-family="Georgia, serif" font-size="18" letter-spacing="6">
+    SOLĒN
+  </text>
+</svg>

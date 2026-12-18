@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Cart system (drawer + page, localStorage + DB, merge on login) and Auth flows (register, login, Google OAuth, password reset, account page). These two are bundled because auth and cart merge are tightly coupled. Depends on FEAT-001 and FEAT-002. Independent of FEAT-005 (admin).",
+  "status": "completed",
+  "steps": [
+    "Create lib/store/cart-store.ts — Zustand store for cart state. State: items: CartItem[], sessionId: string (generated once via crypto.randomUUID() and persisted to localStorage key 'solen_session_id'). Actions: addItem(product, variant, quantity), removeItem(cartItemId), updateQuantity(cartItemId, quantity), clearCart(), setItems(items). Computed selectors: itemCount (sum quantities), subtotal (sum item.price * qty). Persist to localStorage with zustand/middleware persist, storage key 'solen_cart'. On hydration, if user is logged in, trigger mergeCart (which calls the merge API). Note: Zustand is NOT installed — use React Context + useReducer instead, keeping the same interface. Create lib/store/cart-context.tsx with CartProvider wrapping the app.",
+    "Create lib/store/cart-context.tsx — 'use client' CartProvider using React Context + useReducer. CartAction union type for ADD_ITEM, REMOVE_ITEM, UPDATE_QUANTITY, CLEAR_CART, SET_ITEMS. CartReducer function. CartContext exports useCart() hook. Persist items to localStorage on every state change via useEffect. On mount read from localStorage (handle SSR: typeof window !== 'undefined'). Session ID generated once and stored in localStorage key 'solen_session_id'.",
+    "Update app/(store)/layout.tsx — wrap children in CartProvider (from lib/store/cart-context.tsx). This makes cart state available to all store pages.",
+    "Create components/store/cart-drawer.tsx — 'use client' CartDrawer using @radix-ui/react-dialog in sheet mode (slides from right). Triggered by cart icon in Navbar. Shows cart items list (each row: product image 60x60, name, variant label, qty stepper buttons, remove button, line total). Footer: subtotal, 'View Cart' link, 'Checkout' link. Empty state: 'Your cart is empty' with Shop link. Import useCart from cart-context.",
+    "Update components/layout/navbar.tsx — integrate CartDrawer. Cart icon opens CartDrawer (use open/setOpen state in Navbar). Cart count badge reads from useCart().itemCount.",
+    "Create app/(store)/cart/page.tsx — full CartPage. 'use client'. Two-column layout: left = cart items table (name, variant, qty, unit price, line total; qty editable inline; remove button), right = order summary (subtotal, estimated shipping 'Free', total, Checkout button → /checkout, Continue Shopping link). Syncs with CartContext. On mount if user is logged in, also persist cart to DB via POST /api/cart.",
+    "Create app/api/cart/route.ts — replace stub. GET: fetch cart_items for user_id (from Supabase auth) OR session_id (from request header 'x-session-id') with product and variant joins. POST body: { product_id, variant_id, quantity, session_id }. Upserts into cart_items. DELETE: removes a cart item by id. All operations use createClient from lib/supabase/server.ts.",
+    "Create lib/actions/cart.ts — Server Actions: addToCartAction(productId, variantId, quantity), removeFromCartAction(cartItemId), mergeCartAction(sessionId). These are the server-side equivalents used from Server Components; the client-side CartContext uses them via fetch or direct call.",
+    "Create components/store/add-to-cart-button.tsx — 'use client' AddToCartButton. Props: product, selectedVariant. Calls useCart().addItem on click. Shows loading spinner during add. Shows 'Added!' feedback for 1.5s. Disabled if variant.stock_quantity === 0 (shows 'Out of Stock').",
+    "Create app/auth directory files: app/auth/login/page.tsx, app/auth/register/page.tsx, app/auth/forgot-password/page.tsx, app/auth/reset-password/page.tsx. Each is a 'use client' page with a React Hook Form + Zod validated form.",
+    "Create app/auth/login/page.tsx — Login page. Zod schema: { email: z.string().email(), password: z.string().min(8) }. Submit: call supabase.auth.signInWithPassword from browser client. On success: router.push('/account'). Also render Google OAuth button. Render 'Forgot password?' link. On login success also call mergeCartAction(sessionId) to merge guest cart.",
+    "Create app/auth/register/page.tsx — Register page. Zod schema: { full_name, email, password, confirmPassword (refine match) }. Submit: supabase.auth.signUp with email_confirm flow. On success: show 'Check your email' message. Also Google OAuth button.",
+    "Create app/auth/forgot-password/page.tsx — Forgot password page. Email input, calls supabase.auth.resetPasswordForEmail with redirectTo: process.env.NEXT_PUBLIC_APP_URL + '/auth/reset-password'. Shows success message.",
+    "Create app/auth/reset-password/page.tsx — Reset password page. 'use client'. On mount, supabase.auth.onAuthStateChange detects PASSWORD_RECOVERY event. Form: new password + confirm. Calls supabase.auth.updateUser({ password }). Redirects to /account on success.",
+    "Update app/auth/callback/route.ts — implement OAuth callback. GET: extract code from searchParams, call supabase.auth.exchangeCodeForSession(code). On success, merge cart: call merge_guest_cart DB function via admin client with user_id and session_id from cookie. Redirect to next param or '/account'.",
+    "Create app/(store)/account/page.tsx — AccountPage async Server Component. createClient, check user (redirect to /auth/login if none). Fetch profile from profiles table. Fetch recent orders (last 5). Render: profile info card with edit form (Server Action to update profile), order history table (order_number, date, total, status badge, View link), addresses section (list addresses, add new address form), logout button (calls supabase.auth.signOut client-side).",
+    "Create components/store/auth-form.tsx — shared AuthForm wrapper: centered card layout (max-w-md, bg-white, shadow, rounded), SOLĒN logo at top, title prop, children. Used by all auth pages for consistent styling.",
+    "Create lib/actions/auth.ts — Server Actions: updateProfileAction (update profiles table), addAddressAction (insert into addresses), deleteAddressAction (delete from addresses), setDefaultAddressAction.",
+    "Write unit tests tests/unit/store/cart-context.test.tsx — test CartReducer: ADD_ITEM adds item, duplicate product+variant increments quantity, REMOVE_ITEM removes, UPDATE_QUANTITY updates, CLEAR_CART empties. Test useCart hook with CartProvider in renderWithProviders helper."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes",
+    "CartProvider wraps (store) layout and useCart() is accessible in all store client components",
+    "Cart drawer opens from Navbar, shows items, qty can be changed, items can be removed",
+    "Login/register/forgot-password pages render with Zod-validated forms",
+    "app/auth/callback/route.ts correctly exchanges code for session",
+    "npm run test passes CartReducer unit tests"
+  ],
+  "verification": [
+    "npm run build — no TypeScript errors",
+    "npm run test -- --reporter=verbose 2>&1 | head -80"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

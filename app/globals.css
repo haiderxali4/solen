@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  /* SOLĒN colour palette */
+  --color-solen-off-white: #F7F5F2;
+  --color-solen-white: #FFFFFF;
+  --color-solen-black: #0A0A0A;
+  --color-solen-charcoal: #2C2C2C;
+  --color-solen-grey: #9A9A9A;
+  --color-solen-stone: #C9B99A;
+
+  /* Typography */
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-ui: Inter, system-ui, sans-serif;
+
+  /* Spacing extras */
+  --spacing-18: 4.5rem;
+  --spacing-88: 22rem;
+  --spacing-128: 32rem;
+}
+
+:root {
+  --color-off-white: #F7F5F2;
+  --color-black: #0A0A0A;
+  --color-charcoal: #2C2C2C;
+  --color-grey: #9A9A9A;
+  --color-stone: #C9B99A;
+}
+
+body {
+  background-color: var(--color-off-white);
+  color: var(--color-black);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--color-black);
+  color: var(--color-off-white);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

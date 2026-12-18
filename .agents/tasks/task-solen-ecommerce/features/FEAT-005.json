@@ -1,0 +1,44 @@
+{
+  "id": "FEAT-005",
+  "type": "feat",
+  "description": "Admin portal (dashboard, products CRUD, orders management, customers, inventory, settings) and all admin API route handlers. Depends on FEAT-001 (types) and FEAT-002 (admin sidebar). Independent of FEAT-004 (cart/auth) and FEAT-006 (checkout).",
+  "status": "pending",
+  "steps": [
+    "Create app/admin/login/page.tsx — AdminLogin page. 'use client'. Email+password form using React Hook Form + Zod. Calls supabase.auth.signInWithPassword. On success checks profile.role='admin'; if not admin calls signOut and shows error. If admin redirects to /admin.",
+    "Create app/admin/page.tsx — AdminDashboardPage async Server Component. Use createClient (server). Fetch stats in parallel: total products, total orders today, revenue today (sum of orders with order_status != 'cancelled' and created_at::date = today), total customers, pending orders count. Render: 5 stat cards (lucide icons), recent orders table (last 10: order_number, customer email, total, status badge, date), low stock alert table (products with stock_quantity < 5).",
+    "Create components/admin/stat-card.tsx — StatCard component. Props: title, value, icon, change? (% change), trend ('up'|'down'|'neutral'). Styled: white bg, border, rounded-lg, p-6.",
+    "Create components/admin/data-table.tsx — generic DataTable component. Props: columns (Array<{key, label, render?}>), data (array), loading. Renders a styled <table> with solen design tokens. Used across all admin list pages.",
+    "Create app/admin/products/page.tsx — ProductsListPage async Server Component. Fetch all products with category join using admin client (service role to bypass RLS). Render DataTable with columns: image (60x60), name, SKU, category, price, stock (badge: low if <5, out if 0), status (active/inactive toggle), actions (Edit → /admin/products/[id], Delete button). Above table: 'Add Product' button → /admin/products/new, search input (client-side filter via URL param), filter by category dropdown.",
+    "Create app/admin/products/[id]/page.tsx — ProductEditPage async Server Component. params: Promise<{id: string}>. Await params. If id='new', render empty form. Else fetch product with all images and variants. Render ProductForm client component. generateMetadata with product name.",
+    "Create components/admin/product-form.tsx — 'use client' ProductForm. Props: product? (Product with images and variants). React Hook Form + Zod schema covering all product fields: name, slug (auto-derived from name via slugify, editable), description, short_description, price, compare_at_price, cost_price, sku, category_id (Select), is_active (toggle), is_featured (toggle), material, care_instructions, weight_grams. Image section: list existing images with delete button, 'Add image URL' input. Variants section: list variants table (size, color, sku, price_override, stock_quantity) with add/remove rows. Submit calls createProductAction or updateProductAction Server Action. Redirects to /admin/products on success.",
+    "Create lib/actions/admin/products.ts — Server Actions: createProductAction(formData), updateProductAction(id, formData), deleteProductAction(id), toggleProductStatusAction(id, isActive). All use getAdminClient() from lib/supabase/admin.ts. Revalidate cache tags 'products', 'product-[slug]' after mutations.",
+    "Update app/api/admin/products/route.ts — GET: fetch all products with pagination (?page=&limit=&search=). POST: insert new product (body validation with Zod). Auth check: verify admin role via Supabase JWT. Use getAdminClient().",
+    "Create app/api/admin/products/[id]/route.ts — PUT: update product, DELETE: delete product (soft delete: set is_active=false). Auth check.",
+    "Create app/admin/orders/page.tsx — OrdersListPage async Server Component. Fetch orders with customer email, total, status, payment_method, created_at. DataTable columns: order_number (link to [id]), customer, total, payment_method badge, order_status badge (Badge component), date. Filter bar: status filter (all/pending/confirmed/processing/shipped/delivered/cancelled), date range (today/this week/this month). Pagination.",
+    "Create app/admin/orders/[id]/page.tsx — OrderDetailPage async Server Component. params: Promise<{id: string}>. Fetch order with all order_items (product names, quantities, prices), customer profile, shipping address. Render: order summary card, order items table, customer info card, address card, order status update form (select new status + notes, Server Action updateOrderStatusAction), payment info.",
+    "Create lib/actions/admin/orders.ts — Server Actions: updateOrderStatusAction(orderId, status, notes). Sends status email via Resend (import emailService from lib/email/). Revalidates 'orders' cache tag.",
+    "Update app/api/admin/orders/route.ts — GET: orders list with filters. PATCH: update order status. Auth check.",
+    "Create app/admin/customers/page.tsx — CustomersListPage async Server Component. Fetch profiles where role='customer' with order count and total spend via subquery. DataTable: avatar initials, name, email, orders count, total spend, joined date, View button.",
+    "Update app/api/admin/customers/route.ts — GET: customers list with pagination and search. Auth check.",
+    "Create app/admin/inventory/page.tsx — InventoryPage async Server Component. Fetch products with variants and stock. Render DataTable: product name, SKU per variant, current stock, low stock threshold (5), status badge. Inline stock update: each row has a number input, 'Save' updates stock via PATCH /api/admin/inventory.",
+    "Update app/api/admin/inventory/route.ts — GET: inventory list. PATCH body: { product_id, variant_id?, new_quantity }. Updates stock_quantity on product_variants or products table. Auth check.",
+    "Create app/admin/collections/page.tsx — CollectionsAdminPage. List collections with product count, active toggle. Create/edit form inline or in a Dialog.",
+    "Create app/admin/settings/page.tsx — SettingsPage. Sections: Store Info (name, email, address), Email settings (from name, Resend key masked), Payment settings (Safepay environment toggle sandbox/live). All fields saved via Server Actions to a settings table (add this table to migrations as a key-value store: CREATE TABLE settings (key text PRIMARY KEY, value text, updated_at timestamptz DEFAULT now())).",
+    "Create supabase/migrations/005_settings_table.sql — CREATE TABLE settings with RLS: only admin role can read/write.",
+    "Write unit tests tests/unit/admin/product-form.test.tsx — render ProductForm with mock product, assert fields populate, Zod validation rejects empty name. Test updateProductAction mock in tests/unit/actions/products.test.ts."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes for all admin pages",
+    "app/admin/page.tsx imports StatCard and DataTable without errors",
+    "app/admin/products/[id]/page.tsx properly awaits params Promise",
+    "app/admin/orders/[id]/page.tsx properly awaits params Promise",
+    "All admin API routes return 401 when no valid admin session",
+    "npm run test passes admin unit tests"
+  ],
+  "verification": [
+    "npm run build — no TypeScript errors across all admin routes",
+    "npm run test -- --reporter=verbose 2>&1 | head -80"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

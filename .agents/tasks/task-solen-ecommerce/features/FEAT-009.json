@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-009",
+  "type": "docs",
+  "description": "Production documentation: DEPLOYMENT.md covering hosting, env vars, Supabase setup, Safepay config, Resend setup, and admin SQL script for creating first admin user. Also final polish: .env.local.example completeness check, missing page stubs (auth routes registered in middleware but not yet created as pages), and next.config.ts image domain configuration. Depends on all prior FEATs.",
+  "status": "pending",
+  "steps": [
+    "Create DEPLOYMENT.md at repo root — sections: Prerequisites (Node 20+, Supabase CLI, Supabase project), 1. Clone & Install (npm install), 2. Environment Variables (copy .env.local.example, table of all vars with descriptions and where to get them), 3. Database Setup (supabase db push to run migrations, supabase db seed to load seed.sql — note Supabase CLI commands), 4. First Admin User (see scripts/create-admin.sql), 5. Supabase Auth Setup (enable Email provider, enable Google OAuth — instructions for dashboard steps), 6. Safepay Setup (sandbox vs live keys, webhook URL to register: NEXT_PUBLIC_APP_URL/api/webhooks/safepay, events to subscribe: payment.success, payment.failed), 7. Resend Setup (verify sending domain, add RESEND_FROM_EMAIL), 8. Running Locally (npm run dev), 9. Building for Production (npm run build && npm start), 10. Deploying to Vercel (vercel --prod, env var setup in Vercel dashboard), 11. Post-Deploy Checklist (test checkout flow, verify webhook, test email delivery).",
+    "Create scripts/create-admin.sql — SQL script to run in Supabase SQL editor or via CLI. Comments explain each step. Steps: 1. Find the user UUID from auth.users by email (SELECT id FROM auth.users WHERE email='admin@example.com'). 2. INSERT INTO profiles (id, full_name, email, role) VALUES ('<uuid>', 'Admin', 'admin@example.com', 'admin') ON CONFLICT (id) DO UPDATE SET role='admin'. Includes a note to replace email and uuid with actual values.",
+    "Update next.config.ts — add images config: images: { remotePatterns: [{ protocol: 'https', hostname: '**.supabase.co' }, { protocol: 'https', hostname: 'images.unsplash.com' }] }. This allows Next.js Image to load from Supabase Storage and Unsplash (used in seed data placeholder images).",
+    "Create app/auth/login/page.tsx route registration — verify this file exists (created in FEAT-004). If the auth pages are at app/auth/login/page.tsx etc., add them to middleware.ts matcher exclusion so they don't redirect themselves. Update middleware matcher: ['/((?!_next/static|_next/image|favicon.ico|auth/.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'] — note auth/* must not be intercepted by the account guard.",
+    "Update middleware.ts — refine the protected routes logic: check that /auth/* routes are excluded from the redirect guards. Current code redirects /account and /orders to /auth/login — add auth/* exclusion to prevent redirect loop. Also add /api/webhooks/* to exclusion so webhooks bypass auth.",
+    "Create app/not-found.tsx — 404 page. SOLĒN branded: dark background, large '404', 'Page not found' in font-editorial, 'The page you're looking for has stepped out.' subtext, 'Return Home' Button. No GSAP (server component).",
+    "Create app/error.tsx — 'use client' error boundary page. Props: error, reset. SOLĒN branded error message. 'Try again' button calls reset(). 'Return Home' link.",
+    "Create app/loading.tsx — global loading UI. Animated SOLĒN wordmark (CSS pulse animation). Shown during Suspense boundaries while streaming.",
+    "Create app/(store)/loading.tsx — store-specific loading skeleton. Shows navbar skeleton + 3-column product card skeleton grid.",
+    "Verify .env.local.example — add any missing vars discovered during implementation: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_APP_NAME, RESEND_API_KEY, RESEND_FROM_EMAIL, ADMIN_EMAIL, SAFEPAY_SECRET_KEY, SAFEPAY_PUBLIC_KEY, SAFEPAY_WEBHOOK_SECRET, SAFEPAY_ENVIRONMENT. These are already in the file — confirm no new vars were added in earlier FEATs without documenting them here."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes after next.config.ts image domain update",
+    "DEPLOYMENT.md exists at repo root with all 11 sections",
+    "scripts/create-admin.sql exists and contains valid SQL with comments",
+    "app/not-found.tsx, app/error.tsx, app/loading.tsx all compile without errors",
+    "Middleware no longer redirects /auth/* routes in an infinite loop"
+  ],
+  "verification": [
+    "npm run build — final clean build with all files in place",
+    "npm run test -- --reporter=verbose — full test suite still passes after FEAT-009 changes",
+    "npm run lint — no ESLint errors across the entire project"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

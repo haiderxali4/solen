@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-007",
+  "type": "feat",
+  "description": "Search (full-text Supabase), SEO (metadata, sitemap, robots.txt, structured data), and remaining stub pages (about, contact, orders list). Depends on FEAT-001 and FEAT-003. Independent of FEAT-005, FEAT-006.",
+  "status": "pending",
+  "steps": [
+    "Update app/api/search/route.ts — replace stub. GET with query param ?q=&limit=&offset=. Calls Supabase RPC search_products(query, limit, offset) defined in migration 004. Returns array of products with id, name, slug, price, primary_image_url. Handles empty query (return empty array). Rate limiting: check for rapid repeated requests via IP header.",
+    "Create components/store/search-modal.tsx — 'use client' SearchModal using @radix-ui/react-dialog. Triggered by search icon in Navbar. Contains: search input (autofocused on open). On input change with 300ms debounce: fetch /api/search?q={query}. Renders search results as ProductCard mini version (image 50x50, name, price). Loading skeleton during fetch. 'No results' state. Click result: navigate to /product/[slug] and close modal.",
+    "Update components/layout/navbar.tsx — search icon opens SearchModal. Import SearchModal, add open/setOpen state for search.",
+    "Update app/layout.tsx — add robots meta via metadata export (already has metadata, extend it). Add viewport export per Next.js 15 convention: export const viewport: Viewport = { themeColor: '#0A0A0A' }. Import Viewport from 'next'.",
+    "Create app/sitemap.ts — dynamic sitemap generation. Async function that fetches all active products (slug, updated_at) and collections (slug, updated_at) from Supabase. Returns MetadataRoute.Sitemap array with static routes (/, /shop, /collections, /about, /contact) plus dynamic product and collection routes. Priority: homepage 1.0, products 0.8, collections 0.7, static pages 0.5.",
+    "Create app/robots.ts — returns MetadataRoute.Robots: allow all, disallow /admin, sitemap: process.env.NEXT_PUBLIC_APP_URL + '/sitemap.xml'.",
+    "Add generateMetadata to app/(store)/page.tsx — already has static metadata in root layout, but add page-level OG image pointing to /og-image.jpg.",
+    "Add JSON-LD structured data to app/(store)/product/[slug]/page.tsx — after fetching product, render <script type='application/ld+json'> with Product schema (name, description, image, offers: { price, priceCurrency: 'PKR', availability, url }). Use dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}.",
+    "Add JSON-LD to app/(store)/page.tsx — WebSite schema with SearchAction pointing to /shop?q={search_term_string}.",
+    "Create app/(store)/about/page.tsx — replace stub. Static Server Component. Brand story section (editorial text about SOLĒN), mission/values section (3 columns), craftsmanship section with image. generateMetadata.",
+    "Create app/(store)/contact/page.tsx — 'use client'. Contact form: name, email, subject, message. Zod validation. Submit calls POST /api/contact (create this route). Success/error toast. Also shows contact info: email, location. generateMetadata.",
+    "Create app/api/contact/route.ts — POST. Zod validate body. Sends email to ADMIN_EMAIL via Resend with the contact form contents. Returns 200. Rate limit by IP.",
+    "Create app/(store)/orders/page.tsx — OrdersListPage async Server Component. Auth guard (redirect to /auth/login if no user). Fetch orders for user. Render: 'Your Orders' heading, table with order_number, date, total, status badge (Badge), View button → /orders/[id].",
+    "Write tests/unit/search/api.test.ts — mock Supabase rpc call, test search route returns empty array for empty query, returns results for valid query. Write tests/integration/search.test.ts — test SearchModal debounce behavior with @testing-library."
+  ],
+  "acceptance_criteria": [
+    "npm run build — sitemap.ts and robots.ts compile without errors",
+    "app/api/search/route.ts handles empty query without throwing",
+    "JSON-LD scripts render in product page HTML without TypeScript errors",
+    "app/(store)/about/page.tsx and contact/page.tsx replace stubs with real content",
+    "npm run test passes search unit tests"
+  ],
+  "verification": [
+    "npm run build — pay attention to sitemap.ts MetadataRoute.Sitemap type",
+    "npm run test -- --reporter=verbose 2>&1 | head -60"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

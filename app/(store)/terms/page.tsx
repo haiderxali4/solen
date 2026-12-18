@@ -1,0 +1,31 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Terms of Service — SOLĒN',
+  description: 'Terms of service for SOLĒN.',
+  alternates: { canonical: '/terms' },
+}
+
+export default function TermsPage() {
+  return (
+    <div className="bg-solen-off-white px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+      <div className="mx-auto max-w-3xl">
+        <span className="font-ui text-[11px] uppercase tracking-[0.24em] text-solen-grey">
+          Legal
+        </span>
+        <h1 className="mt-4 font-editorial text-4xl font-light text-solen-black sm:text-5xl">
+          Terms of Service
+        </h1>
+
+        <div className="mt-10 space-y-6 border-t border-solen-stone/30 pt-8 font-ui text-sm leading-relaxed text-solen-charcoal">
+          <p>
+            All orders placed on SOLĒN are subject to product availability and server-side price and inventory verification at the time of order creation.
+          </p>
+          <p>
+            Prices are displayed in PKR unless otherwise specified.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
