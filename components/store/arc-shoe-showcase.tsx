@@ -12,7 +12,9 @@ interface ArcShoeShowcaseProps {
   shoes?: ShowcaseShoe[]
 }
 
-function getViewportMode(width: number): 'mobile' | 'tablet' | 'desktop' {
+type ViewportMode = 'mobile' | 'tablet' | 'desktop'
+
+function getViewportMode(width: number): ViewportMode {
   if (width < 640) return 'mobile'
   if (width < 1024) return 'tablet'
   return 'desktop'
@@ -37,7 +39,8 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
   const targetSnapRef = useRef<number | null>(null)
   const lastInputTimeRef = useRef(0)
   const activeIndexRef = useRef(0)
-  const vpModeRef = useRef<'mobile' | 'tablet' | 'desktop'>('desktop')
+  const vpModeRef = useRef<ViewportMode>('desktop')
+  const stageSizeRef = useRef({ width: 800, height: 600 })
   const soundEnabledRef = useRef(soundEnabled)
 
   // Pointer / touch drag state
@@ -54,16 +57,36 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
   }, [soundEnabled])
 
   /**
-   * Sweeping diagonal curved trajectory:
+   * Mathematically controlled sweeping diagonal arc:
    * - d < 0: enters from lower-left (x < 0, y > 0)
-   * - d = 0: fixed center-right focal zone (x = 0, y = 0, scale = 1.0, opacity = 1.0)
+   * - d = 0: fixed center focal zone of the 63% right showcase (scale = 1.0, opacity = 1.0)
    * - d > 0: exits toward upper-right (x > 0, y < 0)
+   * - Secondary shoes are 25-35% of focused width and 20-35% opacity, cleanly separated.
    */
   const applyDiagonalArcTransforms = useCallback(
-    (progress: number, mode: 'mobile' | 'tablet' | 'desktop') => {
-      const spanX = mode === 'mobile' ? 140 : mode === 'tablet' ? 210 : 255
-      const spanY = mode === 'mobile' ? 75 : mode === 'tablet' ? 118 : 152
-      const curveBend = mode === 'mobile' ? 22 : mode === 'tablet' ? 38 : 54
+    (progress: number, mode: ViewportMode) => {
+      const { width: stageW, height: stageH } = stageSizeRef.current
+      const maxVisibleDist = mode === 'mobile' ? 1.55 : mode === 'tablet' ? 1.9 : 2.35
+
+      const spreadX =
+        mode === 'mobile'
+          ? stageW * 0.62
+          : mode === 'tablet'
+            ? stageW * 0.48
+            : stageW * 0.44
+      const linearX =
+        mode === 'mobile'
+          ? stageW * 0.1
+          : mode === 'tablet'
+            ? stageW * 0.08
+            : stageW * 0.08
+      const spreadY =
+        mode === 'mobile'
+          ? stageH * 0.42
+          : mode === 'tablet'
+            ? stageH * 0.34
+            : stageH * 0.35
+      const curveBend = stageH * 0.02
 
       for (let i = 0; i < count; i++) {
         const el = itemRefs.current[i]
@@ -75,32 +98,34 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
 
         const absD = Math.abs(d)
 
-        // Smooth diagonal curve from lower-left (-d) through focal center (0) to upper-right (+d)
-        const x = Math.sin(d * 0.46) * spanX * 1.35 + d * (mode === 'mobile' ? 12 : 24)
-        const y = -Math.sin(d * 0.44) * spanY * 1.2 + Math.pow(d, 2) * (curveBend * 0.22)
+        // Smooth diagonal curved trajectory
+        const x = Math.sin(d * 0.55) * spreadX + d * linearX
+        const y = -Math.sin(d * 0.52) * spreadY + Math.pow(d, 2) * curveBend
 
-        const scale =
-          absD < 0.05
-            ? 1
-            : Math.max(0.28, Math.pow(0.64, absD))
+        // Continuous C1 scale curve: 1.0 at focus -> ~0.32 at |d|=1 -> ~0.22 at |d|=2
+        const focusWeight = Math.exp(-Math.pow(absD / 0.42, 2))
+        const secondaryScale = Math.max(0.18, 0.32 * Math.pow(0.68, Math.max(0, absD - 1)))
+        const scale = secondaryScale + (1 - secondaryScale) * focusWeight
 
-        const opacity =
-          absD < 0.25
-            ? 1
-            : absD <= 1.2
-              ? 1 - (absD - 0.25) * 0.42
-              : absD <= 2.3
-                ? 0.6 - (absD - 1.2) * 0.34
-                : Math.max(0.06, 0.22 - (absD - 2.3) * 0.16)
+        // Continuous opacity curve: 1.0 at focus -> 0.30 at |d|=1 -> fades smoothly to 0
+        let baseOpacity = 0
+        if (absD < maxVisibleDist) {
+          baseOpacity =
+            absD <= 1
+              ? 0.3
+              : Math.max(0, 0.3 * (1 - (absD - 1) / (maxVisibleDist - 1)))
+        }
+        const opacity = baseOpacity + (1 - baseOpacity) * Math.exp(-Math.pow(absD / 0.44, 2))
 
-        const rotateY = -d * (mode === 'mobile' ? 14 : 13)
-        const rotateZ = -d * 3.5
-        const zIndex = Math.round(50 - absD * 10)
+        const rotateY = -d * (mode === 'mobile' ? 12 : 11)
+        const rotateZ = -d * 3
+        const zIndex = Math.round(50 - absD * 12)
 
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(1300px) rotateY(${rotateY.toFixed(1)}deg) rotateZ(${rotateZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(1400px) rotateY(${rotateY.toFixed(1)}deg) rotateZ(${rotateZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`
         el.style.opacity = opacity.toFixed(3)
         el.style.zIndex = String(zIndex)
-        el.style.pointerEvents = absD > 2.5 ? 'none' : 'auto'
+        el.style.pointerEvents = absD > maxVisibleDist - 0.15 ? 'none' : 'auto'
+        el.style.visibility = opacity < 0.01 ? 'hidden' : 'visible'
       }
     },
     [count]
@@ -122,16 +147,35 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
     [count]
   )
 
-  // Responsive viewport tracking
+  // Responsive stage measurement & viewport tracking
   useEffect(() => {
-    function handleResize() {
-      const next = getViewportMode(window.innerWidth)
-      vpModeRef.current = next
-      applyDiagonalArcTransforms(positionRef.current, next)
+    const stageEl = stageRef.current
+
+    function updateMetrics() {
+      const nextMode = getViewportMode(window.innerWidth)
+      vpModeRef.current = nextMode
+      if (stageEl) {
+        stageSizeRef.current = {
+          width: stageEl.clientWidth || 800,
+          height: stageEl.clientHeight || 600,
+        }
+      }
+      applyDiagonalArcTransforms(positionRef.current, nextMode)
     }
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+
+    updateMetrics()
+    window.addEventListener('resize', updateMetrics)
+
+    let observer: ResizeObserver | null = null
+    if (stageEl && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateMetrics)
+      observer.observe(stageEl)
+    }
+
+    return () => {
+      window.removeEventListener('resize', updateMetrics)
+      observer?.disconnect()
+    }
   }, [applyDiagonalArcTransforms])
 
   // Continuous 60fps physics & inertia loop
@@ -188,32 +232,34 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
     return () => cancelAnimationFrame(rafId)
   }, [applyDiagonalArcTransforms, syncActiveShoe])
 
-  // Horizontal trackpad / Shift+wheel on the showcase stage (never hijacks vertical page scroll)
+  // Velocity-responsive wheel listener scoped to the right-side shoe stage
   useEffect(() => {
     const el = stageRef.current
     if (!el) return
 
     function onWheel(e: WheelEvent) {
-      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey
-      if (!isHorizontal) return
+      // On mobile/tablet, only intercept explicit horizontal gestures so vertical page scroll stays natural
+      if (vpModeRef.current !== 'desktop' && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) {
+        return
+      }
 
       e.preventDefault()
 
       const modeMultiplier = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 400 : 1
-      const rawDelta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+      const rawDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
       const deltaPx = rawDelta * modeMultiplier
       if (Math.abs(deltaPx) < 0.5) return
 
       targetSnapRef.current = null
       lastInputTimeRef.current = performance.now()
 
-      positionRef.current += deltaPx * 0.0022
+      positionRef.current += deltaPx * 0.0014
 
-      const impulse = deltaPx * 0.0024
+      const impulse = deltaPx * 0.0012
       if (velocityRef.current !== 0 && Math.sign(impulse) !== Math.sign(velocityRef.current)) {
         velocityRef.current *= 0.22
       }
-      velocityRef.current = Math.max(-0.55, Math.min(0.55, velocityRef.current + impulse))
+      velocityRef.current = Math.max(-0.28, Math.min(0.28, velocityRef.current + impulse))
     }
 
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -271,7 +317,6 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
     dragLastTimeRef.current = now
     dragMoveDistRef.current = Math.abs(e.clientX - dragStartXRef.current)
 
-    // Combine horizontal & upward-diagonal drag projection
     const projected = dx - dy * 0.45
     const dragScale = vpModeRef.current === 'mobile' ? 175 : 280
     const deltaPos = -projected / dragScale
@@ -355,22 +400,112 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
       aria-label="THRIFTKICKS Interactive Diagonal Shoe Showcase"
       className="relative flex min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] w-full select-none flex-col justify-between overflow-hidden bg-solen-off-white"
     >
-      {/* Subtle studio ambient glow behind the center-right focal shoe */}
+      {/* Subtle studio ambient glow centered behind the right-side focal shoe */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_68%_46%,rgba(255,255,255,0.85)_0%,rgba(247,245,242,0)_52%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_68%_46%,rgba(255,255,255,0.85)_0%,rgba(247,245,242,0)_48%)]"
       />
 
-      {/* Main Split Composition */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-6 px-5 pt-4 pb-2 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-0">
-        {/* RIGHT SIDE (top on mobile/tablet): Fixed Center-Right Focal Zone + Sweeping Diagonal Curved Arc */}
+      {/* Main Split Composition: 37% Left Info Panel / 63% Right Shoe Showcase */}
+      <div className="relative z-10 grid w-full flex-1 min-h-0 grid-cols-1 items-center gap-6 px-5 pt-4 pb-2 sm:px-8 lg:grid-cols-[minmax(0,37fr)_minmax(0,63fr)] lg:gap-0 lg:px-0 lg:py-0">
+        {/* LEFT SIDE (37% desktop, bottom on mobile/tablet): Luxury Product Information Panel */}
+        <div
+          className="order-2 lg:order-1 relative z-20 flex w-full min-w-0 flex-col justify-center pb-4 lg:pb-0 lg:pl-10 xl:pl-16 lg:pr-8"
+          data-arc-control="true"
+        >
+          <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none min-w-0">
+            <div key={activeShoe.id} className="tk-page-enter min-w-0" aria-live="polite">
+              <span className="block font-ui text-[11px] uppercase tracking-[0.24em] text-solen-grey">
+                {activeShoe.collection}
+              </span>
+
+              <h1 className="mt-2 font-editorial text-[clamp(1.85rem,3vw,3.1rem)] font-light leading-[1.08] tracking-tight text-solen-black break-words">
+                {activeShoe.name}
+              </h1>
+
+              <p className="mt-2.5 font-ui text-base font-medium tracking-wide text-solen-black">
+                {activeShoe.price}
+              </p>
+
+              <p className="mt-3.5 font-ui text-sm leading-relaxed text-solen-charcoal">
+                {activeShoe.description}
+              </p>
+            </div>
+
+            {/* Interactive Size Selector */}
+            <div className="mt-5 border-t border-solen-stone/35 pt-4">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="font-ui text-[11px] font-medium uppercase tracking-[0.18em] text-solen-charcoal">
+                  Select Size
+                </span>
+                <span className="font-ui text-xs text-solen-grey">
+                  {selectedSize ?? 'Choose UK size'}
+                </span>
+              </div>
+
+              <div
+                className="grid grid-cols-5 gap-1.5 sm:gap-2"
+                role="radiogroup"
+                aria-label={`Select size for ${activeShoe.name}`}
+              >
+                {activeShoe.sizes.map((sizeObj) => {
+                  const isSelected = selectedSize === sizeObj.label
+                  return (
+                    <button
+                      key={sizeObj.label}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      disabled={!sizeObj.inStock}
+                      onClick={() => {
+                        setSelectedSize(isSelected ? null : sizeObj.label)
+                        setSizeError('')
+                      }}
+                      className={cn(
+                        'h-10 min-w-0 w-full rounded-[2px] border px-1 font-ui text-[11px] sm:text-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solen-black',
+                        isSelected
+                          ? 'border-solen-black bg-solen-black text-solen-off-white font-medium'
+                          : 'border-solen-stone/60 bg-solen-white/80 text-solen-black hover:border-solen-black',
+                        !sizeObj.inStock &&
+                          'cursor-not-allowed opacity-35 line-through hover:border-solen-stone/60'
+                      )}
+                    >
+                      {sizeObj.label}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {sizeError && (
+                <p className="mt-2 font-ui text-xs text-red-700" role="alert">
+                  {sizeError}
+                </p>
+              )}
+            </div>
+
+            {/* Add to Bag CTA */}
+            <div className="mt-5">
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                onClick={handleAddToBag}
+                className="w-full"
+              >
+                {addedFeedback ? 'Added to Bag' : 'Add to Bag'}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT SIDE (63% desktop, top on mobile/tablet): Dedicated Focal Zone + Sweeping Diagonal Arc */}
         <div
           ref={stageRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="order-1 lg:order-2 lg:col-span-7 relative flex h-[280px] sm:h-[360px] lg:h-full w-full items-center justify-center touch-pan-y"
+          className="order-1 lg:order-2 relative flex h-[270px] sm:h-[340px] lg:h-full w-full min-w-0 items-center justify-center overflow-hidden touch-pan-y"
         >
           {shoes.map((shoe, idx) => {
             const isActive = idx === activeIndex
@@ -386,7 +521,7 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
                 aria-current={isActive ? 'true' : undefined}
                 className={cn(
                   'absolute flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solen-black',
-                  'w-[240px] sm:w-[340px] lg:w-[430px] xl:w-[490px]',
+                  'w-[clamp(220px,54vw,300px)] sm:w-[clamp(280px,42vw,360px)] lg:w-[clamp(320px,31vw,460px)]',
                   isActive ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                 )}
                 style={{ willChange: 'transform, opacity' }}
@@ -399,106 +534,18 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
                     priority={idx === 0 || idx === 1 || idx === count - 1}
                     draggable={false}
                     className="object-contain pointer-events-none"
-                    sizes="(max-width: 640px) 240px, (max-width: 1024px) 340px, 490px"
+                    sizes="(max-width: 640px) 300px, (max-width: 1024px) 360px, 460px"
                   />
                 </div>
               </button>
             )
           })}
         </div>
-
-        {/* LEFT SIDE (bottom on mobile/tablet): Editorial Product Information & Size Selector */}
-        <div
-          className="order-2 lg:order-1 lg:col-span-5 relative z-20 flex flex-col justify-center max-w-md mx-auto lg:mx-0 w-full pb-4 lg:pb-0"
-          data-arc-control="true"
-        >
-          <div key={activeShoe.id} className="tk-page-enter" aria-live="polite">
-            <span className="font-ui text-[11px] uppercase tracking-[0.24em] text-solen-grey">
-              {activeShoe.collection}
-            </span>
-
-            <h1 className="mt-2 font-editorial text-3xl font-light leading-[1.08] tracking-tight text-solen-black sm:text-4xl xl:text-5xl">
-              {activeShoe.name}
-            </h1>
-
-            <p className="mt-3 font-ui text-base font-medium tracking-wide text-solen-black">
-              {activeShoe.price}
-            </p>
-
-            <p className="mt-4 font-ui text-sm leading-relaxed text-solen-charcoal">
-              {activeShoe.description}
-            </p>
-          </div>
-
-          {/* Interactive Size Selector */}
-          <div className="mt-6 border-t border-solen-stone/35 pt-5">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-ui text-[11px] font-medium uppercase tracking-[0.18em] text-solen-charcoal">
-                Select Size
-              </span>
-              <span className="font-ui text-xs text-solen-grey">
-                {selectedSize ?? 'Choose UK size'}
-              </span>
-            </div>
-
-            <div
-              className="grid grid-cols-5 gap-2"
-              role="radiogroup"
-              aria-label={`Select size for ${activeShoe.name}`}
-            >
-              {activeShoe.sizes.map((sizeObj) => {
-                const isSelected = selectedSize === sizeObj.label
-                return (
-                  <button
-                    key={sizeObj.label}
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    disabled={!sizeObj.inStock}
-                    onClick={() => {
-                      setSelectedSize(isSelected ? null : sizeObj.label)
-                      setSizeError('')
-                    }}
-                    className={cn(
-                      'h-10 rounded-[2px] border font-ui text-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solen-black',
-                      isSelected
-                        ? 'border-solen-black bg-solen-black text-solen-off-white font-medium'
-                        : 'border-solen-stone/60 bg-solen-white/80 text-solen-black hover:border-solen-black',
-                      !sizeObj.inStock &&
-                        'cursor-not-allowed opacity-35 line-through hover:border-solen-stone/60'
-                    )}
-                  >
-                    {sizeObj.label}
-                  </button>
-                )
-              })}
-            </div>
-
-            {sizeError && (
-              <p className="mt-2 font-ui text-xs text-red-700" role="alert">
-                {sizeError}
-              </p>
-            )}
-          </div>
-
-          {/* Add to Bag CTA */}
-          <div className="mt-6">
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              onClick={handleAddToBag}
-              className="w-full"
-            >
-              {addedFeedback ? 'Added to Bag' : 'Add to Bag'}
-            </Button>
-          </div>
-        </div>
       </div>
 
       {/* Bottom Minimal Navigation & Audio Bar */}
       <div
-        className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between px-5 pb-5 pt-2 sm:px-8 lg:px-10 lg:pb-7"
+        className="relative z-20 mx-auto flex w-full items-center justify-between px-5 pb-5 pt-2 sm:px-8 lg:px-10 xl:px-16 lg:pb-6"
         data-arc-control="true"
       >
         <div className="flex items-center gap-4">
@@ -506,7 +553,7 @@ export function ArcShoeShowcase({ shoes = SHOWCASE_SHOES }: ArcShoeShowcaseProps
             {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </span>
           <span className="hidden sm:inline font-ui text-[10px] uppercase tracking-[0.2em] text-solen-grey">
-            Drag Arc or Use Arrows
+            Scroll or Drag Arc
           </span>
         </div>
 
