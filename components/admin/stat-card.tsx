@@ -7,9 +7,10 @@ interface StatCardProps {
   icon: LucideIcon
   change?: number
   trend?: 'up' | 'down' | 'neutral'
+  description?: string
 }
 
-export function StatCard({ title, value, icon: Icon, change, trend = 'neutral' }: StatCardProps) {
+export function StatCard({ title, value, icon: Icon, change, trend = 'neutral', description }: StatCardProps) {
   const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : Minus
 
   return (
@@ -20,6 +21,9 @@ export function StatCard({ title, value, icon: Icon, change, trend = 'neutral' }
           <p className="mt-2 font-heading text-3xl font-bold text-solen-black">
             {value}
           </p>
+          {description && (
+            <p className="mt-1 font-ui text-xs text-solen-grey">{description}</p>
+          )}
           {change !== undefined && (
             <div className="mt-2 flex items-center gap-1">
               <TrendIcon

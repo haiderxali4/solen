@@ -47,20 +47,11 @@ export default function AdminLoginPage() {
         throw new Error('Authentication failed')
       }
 
-      // Check if user has admin role
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', authData.user.id)
-        .single()
-
-      if (profileError) throw profileError
-
-      // @ts-ignore - Supabase typing issue
-      if (!profile || profile.role !== 'admin') {
-        // Sign out if not admin
+      // Verify admin role server-side via /api/admin/session (checks admin_users, profiles, and app_metadata)
+      const sessionRes = await fetch('/api/admin/session', { method: 'GET' })
+      if (!sessionRes.ok) {
         await supabase.auth.signOut()
-        setError('Access denied. Admin privileges required.')
+        setError('Access denied. Administrator privileges required.')
         setIsLoading(false)
         return
       }

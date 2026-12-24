@@ -1,50 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/auth/admin'
 import { getAdminClient } from '@/lib/supabase/admin'
 
-async function checkAdminAuth() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    return { authorized: false, userId: null }
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
-
-  const isAdmin = (profile as any)?.role === 'admin'
-
-  if (!isAdmin) {
-    return { authorized: false, userId: user.id }
-  }
-
-  return { authorized: true, userId: user.id }
-}
-
 export async function GET(request: NextRequest) {
-  const { authorized } = await checkAdminAuth()
-
-  if (!authorized) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireAdmin('customers:read')
+  if (!auth.ok) return auth.response
 
   const { searchParams } = new URL(request.url)
-  const page = parseInt(searchParams.get('page') || '1')
-  const limit = parseInt(searchParams.get('limit') || '50')
-  const search = searchParams.get('search') || ''
+  const search = searchParams.get('search')?.trim().toLowerCase() || ''
 
   try {
     const adminClient = getAdminClient()
-
     let query = adminClient
       .from('profiles')
-      .select('*', { count: 'exact' })
+      .select('id, full_name, email, phone, role, is_suspended, internal_notes, created_at')
       .eq('role', 'customer')
       .order('created_at', { ascending: false })
 
@@ -52,26 +21,39 @@ export async function GET(request: NextRequest) {
       query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%`)
     }
 
-    const from = (page - 1) * limit
-    query = query.range(from, from + limit - 1)
-
-    const { data, error, count } = await query
-
+    const { data: profiles, error } = await query
     if (error) throw error
 
-    return NextResponse.json({
-      customers: data,
-      pagination: {
-        page,
-        limit,
-        total: count,
-        pages: Math.ceil((count || 0) / limit),
-      },
+    const { data: orders } = await adminClient
+      .from('orders')
+      .select('id, user_id, email, total, order_status, created_at')
+      .order('created_at', { ascending: false })
+
+    const ordersByUser = new Map<string, Array<{ id: string; total: number; order_status: string; created_at: string }>>()
+    for (const o of orders ?? []) {
+      const key = o.user_id || o.email?.toLowerCase()
+      if (!key) continue
+      const list = ordersByUser.get(key) ?? []
+      list.push(o)
+      ordersByUser.set(key, list)
+    }
+
+    const customers = (profiles ?? []).map((p: { id: string; email: string | null }) => {
+      const userOrders = ordersByUser.get(p.id) ?? (p.email ? ordersByUser.get(p.email.toLowerCase()) : undefined) ?? []
+      const nonCancelled = userOrders.filter((o) => o.order_status !== 'cancelled' && o.order_status !== 'refunded')
+      const totalSpend = nonCancelled.reduce((s, o) => s + Number(o.total || 0), 0)
+      return {
+        ...p,
+        order_count: userOrders.length,
+        total_spend: totalSpend,
+        recent_order_date: userOrders[0]?.created_at ?? null,
+      }
     })
-  } catch (error) {
-    console.error('GET /api/admin/customers error:', error)
+
+    return NextResponse.json({ customers })
+  } catch (err) {
     return NextResponse.json(
-      { error: 'Failed to fetch customers' },
+      { error: err instanceof Error ? err.message : 'Failed to load customers' },
       { status: 500 }
     )
   }
