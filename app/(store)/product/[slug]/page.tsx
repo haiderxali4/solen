@@ -6,6 +6,7 @@ import { ProductImageGallery } from '@/components/store/product-image-gallery'
 import { ProductPurchasePanel } from '@/components/store/product-purchase-panel'
 import { ProductCard } from '@/components/store/product-card'
 import { Breadcrumb } from '@/components/store/breadcrumb'
+import { getFallbackCatalog, getFallbackProductBySlug } from '@/lib/data/showcase-shoes'
 import type { Product, ProductVariant } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -158,17 +159,19 @@ async function fetchRelatedProducts(
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const product = await fetchProduct(slug)
+  const dbProduct = await fetchProduct(slug)
+  const fallback = !dbProduct ? getFallbackProductBySlug(slug) : null
+  const product = dbProduct ?? fallback?.product ?? null
 
   if (!product) {
-    return { title: 'Product Not Found — SOLĒN' }
+    return { title: 'Product Not Found' }
   }
 
-  const images = await fetchProductImages(product.id)
+  const images = dbProduct ? await fetchProductImages(product.id) : (fallback?.images ?? [])
   const primary = images.find((img) => img.is_primary) ?? images[0]
 
   return {
-    title: `${product.name} — SOLĒN`,
+    title: product.name,
     description: product.short_description ?? product.description ?? undefined,
     alternates: {
       canonical: `/product/${product.slug}`,
@@ -183,18 +186,34 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params
-  const product = await fetchProduct(slug)
+  const dbProduct = await fetchProduct(slug)
+  const fallback = !dbProduct ? getFallbackProductBySlug(slug) : null
+  const product = dbProduct ?? fallback?.product ?? null
 
   if (!product) {
     notFound()
   }
 
-  const [images, variants, context, relatedProducts] = await Promise.all([
-    fetchProductImages(product.id),
-    fetchProductVariants(product.id),
-    fetchProductContext(product),
-    fetchRelatedProducts(product),
-  ])
+  const [images, variants, context, relatedProducts] = dbProduct
+    ? await Promise.all([
+        fetchProductImages(product.id),
+        fetchProductVariants(product.id),
+        fetchProductContext(product),
+        fetchRelatedProducts(product),
+      ])
+    : [
+        fallback!.images,
+        fallback!.variants,
+        { categoryName: null, collectionName: fallback!.collectionName, collectionSlug: null },
+        getFallbackCatalog()
+          .filter((e) => e.product.slug !== slug)
+          .slice(0, 4)
+          .map((e) => ({
+            ...e.product,
+            primary_image: e.images[0] ?? null,
+            secondary_image: null,
+          })),
+      ]
 
   const inStock =
     variants.length > 0

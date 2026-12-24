@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { ProductCard } from './product-card'
+import { getFallbackCatalog } from '@/lib/data/showcase-shoes'
 import type { Product } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -54,7 +55,17 @@ async function fetchFeaturedProducts(): Promise<ProductWithImages[]> {
 }
 
 export async function FeaturedProducts() {
-  const products = await fetchFeaturedProducts()
+  const dbProducts = await fetchFeaturedProducts()
+  const products =
+    dbProducts.length > 0
+      ? dbProducts
+      : getFallbackCatalog()
+          .slice(0, 4)
+          .map((e) => ({
+            ...e.product,
+            primary_image: e.images[0] ?? null,
+            secondary_image: null,
+          }))
 
   if (products.length === 0) {
     return null

@@ -74,14 +74,7 @@ export function ProductEditor({
     initialProduct?.status ?? (initialProduct?.is_active === false ? 'unpublished' : 'published')
   )
   const [isFeatured, setIsFeatured] = useState<boolean>(initialProduct?.is_featured ?? false)
-  const [isNewArrival, setIsNewArrival] = useState<boolean>(initialProduct?.is_new_arrival ?? false)
-  const [isBestseller, setIsBestseller] = useState<boolean>(initialProduct?.is_bestseller ?? false)
-  const [tagsText, setTagsText] = useState<string>((initialProduct?.tags ?? []).join(', '))
   const [material, setMaterial] = useState<string>(initialProduct?.material ?? '')
-  const [seoTitle, setSeoTitle] = useState<string>(initialProduct?.seo_title ?? '')
-  const [seoDescription, setSeoDescription] = useState<string>(
-    initialProduct?.seo_description ?? ''
-  )
 
   const [images, setImages] = useState<ImageItem[]>(() => {
     const existing = (initialProduct?.images ?? []) as ImageItem[]
@@ -224,15 +217,7 @@ export function ProductEditor({
         status,
         is_active: status === 'published',
         is_featured: isFeatured,
-        is_new_arrival: isNewArrival,
-        is_bestseller: isBestseller,
-        tags: tagsText
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean),
         material: material.trim() || null,
-        seo_title: seoTitle.trim() || null,
-        seo_description: seoDescription.trim() || null,
         images,
         variants: variants.map((v) => ({
           id: v.id,
@@ -556,43 +541,6 @@ export function ProductEditor({
               </table>
             </div>
           </section>
-
-          {/* SEO */}
-          <section className="rounded-[2px] border border-solen-stone/30 bg-solen-white p-6 space-y-4">
-            <h2 className="font-editorial text-xl text-solen-black">SEO & Tags</h2>
-            <div>
-              <label className="block font-ui text-xs uppercase tracking-wider text-solen-grey mb-1">
-                Tags (comma-separated)
-              </label>
-              <input
-                value={tagsText}
-                onChange={(e) => setTagsText(e.target.value)}
-                placeholder="leather, boots, minimalist, winter"
-                className="w-full rounded-[2px] border border-solen-stone/50 px-3 py-2 font-ui text-sm"
-              />
-            </div>
-            <div>
-              <label className="block font-ui text-xs uppercase tracking-wider text-solen-grey mb-1">
-                SEO Title
-              </label>
-              <input
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                className="w-full rounded-[2px] border border-solen-stone/50 px-3 py-2 font-ui text-sm"
-              />
-            </div>
-            <div>
-              <label className="block font-ui text-xs uppercase tracking-wider text-solen-grey mb-1">
-                SEO Description
-              </label>
-              <textarea
-                rows={2}
-                value={seoDescription}
-                onChange={(e) => setSeoDescription(e.target.value)}
-                className="w-full rounded-[2px] border border-solen-stone/50 px-3 py-2 font-ui text-sm"
-              />
-            </div>
-          </section>
         </div>
 
         {/* Right 4 cols: Publishing, Pricing, Organization */}
@@ -626,24 +574,6 @@ export function ProductEditor({
                   className="h-4 w-4 accent-solen-black"
                 />
                 Featured Product
-              </label>
-              <label className="flex items-center gap-2 font-ui text-sm text-solen-black">
-                <input
-                  type="checkbox"
-                  checked={isNewArrival}
-                  onChange={(e) => setIsNewArrival(e.target.checked)}
-                  className="h-4 w-4 accent-solen-black"
-                />
-                New Arrival
-              </label>
-              <label className="flex items-center gap-2 font-ui text-sm text-solen-black">
-                <input
-                  type="checkbox"
-                  checked={isBestseller}
-                  onChange={(e) => setIsBestseller(e.target.checked)}
-                  className="h-4 w-4 accent-solen-black"
-                />
-                Bestseller
               </label>
             </div>
 

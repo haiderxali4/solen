@@ -151,3 +151,66 @@ export const SHOWCASE_SHOES: ShowcaseShoe[] = [
     ],
   },
 ]
+
+import type { Product, ProductVariant } from '@/types'
+import type { Database } from '@/types/database'
+
+type ProductImage = Database['public']['Tables']['product_images']['Row']
+
+export interface FallbackCatalogEntry {
+  product: Product
+  images: ProductImage[]
+  variants: ProductVariant[]
+  collectionName: string
+}
+
+export function getFallbackCatalog(): FallbackCatalogEntry[] {
+  return SHOWCASE_SHOES.map((shoe, idx) => {
+    const inStockCount = shoe.sizes.filter((s) => s.inStock).length * 4
+    const product: Product = {
+      id: shoe.id,
+      name: shoe.name,
+      slug: shoe.slug,
+      description: shoe.description,
+      short_description: shoe.description,
+      price: shoe.numericPrice,
+      compare_at_price: null,
+      cost_price: null,
+      sku: shoe.id.toUpperCase(),
+      category_id: null,
+      is_active: true,
+      is_featured: idx < 4,
+      stock_quantity: inStockCount,
+      weight_grams: 850,
+      material: 'Full-grain leather & natural rubber',
+      care_instructions: 'Wipe with a soft damp cloth and condition leather periodically.',
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    }
+    const images: ProductImage[] = [
+      {
+        id: `${shoe.id}-img-1`,
+        product_id: shoe.id,
+        url: shoe.image,
+        alt_text: shoe.alt,
+        sort_order: 0,
+        is_primary: true,
+      },
+    ]
+    const variants: ProductVariant[] = shoe.sizes.map((s) => ({
+      id: `${shoe.id}-${s.label.replace(/\s+/g, '').toLowerCase()}`,
+      product_id: shoe.id,
+      size: s.label,
+      color: null,
+      sku: `${shoe.id.toUpperCase()}-${s.label.replace(/\s+/g, '')}`,
+      price_override: null,
+      stock_quantity: s.inStock ? 4 : 0,
+      is_active: true,
+    }))
+    return { product, images, variants, collectionName: shoe.collection }
+  })
+}
+
+export function getFallbackProductBySlug(slug: string): FallbackCatalogEntry | null {
+  return getFallbackCatalog().find((entry) => entry.product.slug === slug) ?? null
+}

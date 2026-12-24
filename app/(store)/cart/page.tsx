@@ -7,7 +7,13 @@ import { useCart } from '@/lib/store/cart-context'
 import { Button } from '@/components/ui/button'
 
 export default function CartPage() {
-  const { items, subtotal, removeItem, updateQuantity } = useCart()
+  const { items: rawItems, subtotal, removeItem, updateQuantity } = useCart()
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  )
+  const items = mounted ? rawItems : []
 
   if (items.length === 0) {
     return (

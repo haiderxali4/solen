@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { ProductCard } from '@/components/store/product-card'
 import { ShopFilters } from '@/components/store/shop-filters'
+import { getFallbackCatalog } from '@/lib/data/showcase-shoes'
 import type { Product, Collection } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -159,7 +160,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const { category, collection, sort, q, in_stock } = params
   const inStock = in_stock === 'true'
 
-  const [categories, collections, products] = await Promise.all([
+  const [categories, collections, dbProducts] = await Promise.all([
     fetchCategories(),
     fetchCollections(),
     fetchProducts({
@@ -170,6 +171,30 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       inStock,
     }),
   ])
+
+  let products = dbProducts
+  if (products.length === 0 && !category && !collection) {
+    let fallback = getFallbackCatalog().map((e) => ({
+      ...e.product,
+      primary_image: e.images[0] ?? null,
+      secondary_image: null,
+    }))
+    if (q && q.trim()) {
+      const needle = q.trim().toLowerCase()
+      fallback = fallback.filter(
+        (p) =>
+          p.name.toLowerCase().includes(needle) ||
+          (p.description ?? '').toLowerCase().includes(needle)
+      )
+    }
+    if (inStock) {
+      fallback = fallback.filter((p) => p.stock_quantity > 0)
+    }
+    if (sort === 'price_asc') fallback.sort((a, b) => a.price - b.price)
+    else if (sort === 'price_desc') fallback.sort((a, b) => b.price - a.price)
+    else if (sort === 'name_asc') fallback.sort((a, b) => a.name.localeCompare(b.name))
+    products = fallback
+  }
 
   const categoryNameMap = new Map(categories.map((c) => [c.id, c.name]))
 
